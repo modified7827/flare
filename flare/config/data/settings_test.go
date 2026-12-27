@@ -52,28 +52,24 @@ func TestGetAndSetWeatherAndLocation(t *testing.T) {
 	os.Remove(filePath)
 }
 
-func TestUpdateSearchAndGetAllSettingsOptions(t *testing.T) {
+func TestSearchDisplayOptionsPersistThroughAppearance(t *testing.T) {
 	t.Chdir(t.TempDir())
-	invalidateFileCache("config")
-	defer invalidateFileCache("config")
-	showSearchComponent := true
-	disabledSearchAutoFocus := false
-
-	ok := UpdateSearch(showSearchComponent, disabledSearchAutoFocus)
-	if !ok {
-		t.Fatal("UpdateSearch Error")
-	}
-
 	options, err := GetAllSettingsOptions()
 	if err != nil {
-		t.Fatalf("GetAllSettingsOptions: %v", err)
+		t.Fatal(err)
 	}
-	if options.ShowSearchComponent != showSearchComponent && options.DisabledSearchAutoFocus != disabledSearchAutoFocus {
-		t.Fatal("GetAllSettingsOptions Error")
+	options.ShowSearchComponent = true
+	options.DisabledSearchAutoFocus = true
+	if !UpdateAppearance(options) {
+		t.Fatal("UpdateAppearance Error")
 	}
-
-	filePath := getConfigPath("config")
-	os.Remove(filePath)
+	got, err := GetAllSettingsOptions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.ShowSearchComponent || !got.DisabledSearchAutoFocus {
+		t.Fatalf("search display options not persisted: %+v", got)
+	}
 }
 
 func TestUpdateAppearance(t *testing.T) {

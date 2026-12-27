@@ -34,7 +34,6 @@ import (
 	"github.com/soulteary/flare/internal/settings"
 	"github.com/soulteary/flare/internal/settings/appearance"
 	"github.com/soulteary/flare/internal/settings/others"
-	"github.com/soulteary/flare/internal/settings/search"
 	"github.com/soulteary/flare/internal/settings/theme"
 	"github.com/soulteary/flare/internal/settings/weather"
 )
@@ -154,7 +153,6 @@ docker compose up -d flare</pre>
 	settings.RegisterRouting(e)
 	theme.RegisterRouting(e)
 	weather.RegisterRouting(e)
-	search.RegisterRouting(e)
 	appearance.RegisterRouting(e)
 	others.RegisterRouting(e)
 	if err := mdi.Init(); err != nil {

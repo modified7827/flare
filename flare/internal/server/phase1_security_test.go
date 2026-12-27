@@ -154,7 +154,7 @@ func TestPhase1SettingsFormsUseSessionCSRF(t *testing.T) {
 				require.NoError(t, e)
 				return res.StatusCode, string(raw)
 			}
-			for _, path := range []string{"/settings/theme", "/settings/appearance", "/settings/weather", "/settings/search"} {
+			for _, path := range []string{"/settings/theme", "/settings/appearance", "/settings/weather"} {
 				status, page := request("GET", path, nil, "")
 				require.Equal(t, 200, status, path)
 				match := regexp.MustCompile(`name="?csrf-token"? value="?([A-Za-z0-9_.-]+)`).FindStringSubmatch(page)

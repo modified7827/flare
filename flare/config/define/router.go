@@ -72,11 +72,6 @@ func getSettingPages() model.RouteMaps {
 			Path:  "/settings/weather",
 		},
 
-		Search: model.Page{
-			Name:  "Search",
-			Title: "搜索",
-			Path:  "/settings/search",
-		},
 
 		Appearance: model.Page{
 			Name:  "Appearance",

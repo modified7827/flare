@@ -86,10 +86,6 @@ h1 {
   display: inline-block;
 }
 
-.app-content-uppercase h2 a,
-.app-content-uppercase .plugin-container h2 {
-  text-transform: uppercase;
-}
 
 h2 a {
   font-weight: 900;

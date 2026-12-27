@@ -7,8 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
-	"strings"
 	"testing"
 )
 
@@ -49,12 +47,8 @@ func TestCategoryNavigationHTTP(t *testing.T) {
 	output = get("/bookmarks?category=alpha")
 	require.Contains(t, output, ">Alpha match<")
 	require.NotContains(t, output, ">Beta match<")
-	form := url.Values{"search": {"match"}, "category": {"alpha"}}
-	req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(form.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	rec := httptest.NewRecorder()
-	handler.ServeHTTP(rec, req)
-	require.Equal(t, 200, rec.Code)
-	require.Contains(t, rec.Body.String(), ">Alpha match<")
-	require.NotContains(t, rec.Body.String(), ">Beta match<")
+	// 搜索已改为纯 GET 书签筛选：POST 提交方式同步移除。
+	output = get("/?search=match&category=alpha")
+	require.Contains(t, output, ">Alpha match<")
+	require.NotContains(t, output, ">Beta match<")
 }

@@ -97,7 +97,8 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 		IconMode                 string `form:"icon-mode"`
 		IconRefreshDays          int    `form:"icon-refresh-days"`
 		IconRetryHours           int    `form:"icon-retry-hours"`
-		KeepLetterCase           bool   `form:"keep-letter-case"`
+		ShowSearchComponent      bool   `form:"show-search-component"`
+		SearchAutoFocus          bool   `form:"search-auto-focus"`
 		Locale                   string `form:"locale"`
 		OptionCustomDay          string `form:"custom-day"`
 		OptionCustomMonth        string `form:"custom-month"`
@@ -138,7 +139,8 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 	update.HideHelpButton = body.HideHelpButton
 	update.HideVersion = body.HideVersion
 	update.EnableEncryptedLink = body.EnableEncryptedLink
-	update.KeepLetterCase = body.KeepLetterCase
+	update.ShowSearchComponent = body.ShowSearchComponent
+	update.DisabledSearchAutoFocus = !body.SearchAutoFocus
 	requestIconMode := strings.ToUpper(body.IconMode)
 	if requestIconMode != "DEFAULT" && requestIconMode != "FILLING" {
 		update.IconMode = "DEFAULT"
@@ -217,7 +219,8 @@ func pageAppearance(c fiber.Ctx) error {
 	m["OptionHideHelpButton"] = options.HideHelpButton
 	m["OptionHideVersion"] = options.HideVersion
 	m["OptionEnableEncryptedLink"] = options.EnableEncryptedLink
-	m["OptionKeepLetterCase"] = options.KeepLetterCase
+	m["ShowSearchComponent"] = options.ShowSearchComponent
+	m["OptionSearchAutoFocus"] = !options.DisabledSearchAutoFocus
 	m["OptionIconModeDefault"] = IconModeDefault
 	m["OptionIconModeFilling"] = IconModeFilling
 	m["OptionIconRefreshDays"] = favicon.DefaultIconRefreshDays
@@ -336,6 +339,11 @@ func updateHomepageNavigation(c fiber.Ctx, update *model.Application) *fiber.Err
 		}
 		if bookmarkLayout != "" {
 			homepage.BookmarkLayout = bookmarkLayout
+		}
+		// 折叠分组功能已移除：存量 collapse 配置在下次保存时归位默认，
+		// 避免 Validate 拒绝导致整个表单无法保存。
+		if homepage.CategoryNavigation == "collapse" {
+			homepage.CategoryNavigation = ""
 		}
 		if mode != "" {
 			homepage.CategoryNavigation = mode

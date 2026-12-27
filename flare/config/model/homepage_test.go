@@ -47,7 +47,7 @@ func TestHomepageReadabilityChoices(t *testing.T) {
 }
 
 func TestCategoryNavigationModes(t *testing.T) {
-	for _, mode := range []string{"", "all", "tabs", "collapse"} {
+	for _, mode := range []string{"", "all", "tabs"} {
 		if err := (HomepageOptions{CategoryNavigation: mode}).Validate(); err != nil {
 			t.Fatal(err)
 		}

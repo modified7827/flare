@@ -47,7 +47,7 @@ func TestAmbiguousConfigurationNeverOverwritten(t *testing.T) {
 			_, err := GetAllSettingsOptions()
 			require.Error(t, err)
 			require.False(t, UpdateThemeName("changed"))
-			require.Error(t, UpdateSearchOptions(true, false, nil))
+			require.False(t, UpdateThemeName(""))
 			after, err := os.ReadFile("config.yml")
 			require.NoError(t, err)
 			require.Equal(t, raw, string(after))
@@ -62,7 +62,6 @@ func TestAliasesAndSymlinksFailClosedOnChangedSave(t *testing.T) {
 		t.Chdir(t.TempDir())
 		raw := []byte("ShowSearchComponent: true\nSearch: &shared\n  Mode: select\n  DefaultTarget: local\nOtherData: *shared\n")
 		require.NoError(t, os.WriteFile("config.yml", raw, 0600))
-		require.Error(t, UpdateSearchOptions(false, false, nil))
 		require.False(t, UpdateThemeName("changed"))
 		after, err := os.ReadFile("config.yml")
 		require.NoError(t, err)
@@ -77,7 +76,6 @@ func TestAliasesAndSymlinksFailClosedOnChangedSave(t *testing.T) {
 			}
 			require.NoError(t, os.Symlink("target.yml", "config.yml"))
 			require.False(t, UpdateThemeName("changed"))
-			require.Error(t, UpdateSearchOptions(false, false, nil))
 			info, err := os.Lstat("config.yml")
 			require.NoError(t, err)
 			require.NotZero(t, info.Mode()&os.ModeSymlink)
@@ -173,28 +171,6 @@ func TestBackupCollisionAndUnknownManifestAreNotOverwritten(t *testing.T) {
 	require.Equal(t, "initial", string(latest))
 }
 
-func TestEngineReorderRetainsExtensionsAndAmbiguousRenameAborts(t *testing.T) {
-	t.Chdir(t.TempDir())
-	raw := []byte("ShowSearchComponent: true\nSearch:\n  Mode: select\n  DefaultTarget: local\n  Engines:\n    - ID: a\n      Name: A\n      URLTemplate: 'https://a.example/?q={query}'\n      Enabled: true\n      Extension: secret-a\n    - ID: b\n      Name: B\n      URLTemplate: 'https://b.example/?q={query}'\n      Enabled: true\n      Extension: secret-b\n")
-	require.NoError(t, os.WriteFile("config.yml", raw, 0600))
-	opts, err := GetAllSettingsOptions()
-	require.NoError(t, err)
-	opts.Search.Engines[0], opts.Search.Engines[1] = opts.Search.Engines[1], opts.Search.Engines[0]
-	require.NoError(t, UpdateSearchOptions(true, false, opts.Search))
-	saved, err := os.ReadFile("config.yml")
-	require.NoError(t, err)
-	doc, _, err := readConfigDocument(saved)
-	require.NoError(t, err)
-	engines := mappingValue(mappingValue(doc.Content[0], "Search"), "Engines")
-	require.Equal(t, "b", mappingValue(engines.Content[0], "ID").Value)
-	require.Equal(t, "secret-b", mappingValue(engines.Content[0], "Extension").Value)
-	opts.Search.Engines[0].ID = "renamed"
-	require.Error(t, UpdateSearchOptions(true, false, opts.Search))
-	after, err := os.ReadFile("config.yml")
-	require.NoError(t, err)
-	require.Equal(t, saved, after)
-}
-
 func TestBackupRefusesPublicPermissions(t *testing.T) {
 	t.Chdir(t.TempDir())
 	require.NoError(t, retainSearchBackup([]byte("initial"), false))
@@ -217,8 +193,6 @@ func TestStaleSettingsCannotReplaceExternalEdits(t *testing.T) {
 	require.NoError(t, os.WriteFile("config.yml", external, 0600))
 	loaded.Theme = "changed"
 	require.False(t, saveAppConfigToYamlFile("config", loaded))
-	// A stale browser form supplies the revision it actually displayed.
-	require.Error(t, UpdateSearchOptions(false, false, nil, loaded.ConfigRevision))
 	after, err := os.ReadFile("config.yml")
 	require.NoError(t, err)
 	require.Equal(t, external, after)
@@ -252,43 +226,4 @@ func TestAppearanceResetsPersistWithoutDroppingExtensions(t *testing.T) {
 	after, err := os.Stat("config.yml")
 	require.NoError(t, err)
 	require.True(t, os.SameFile(info, after))
-}
-
-func TestRetiredEngineKeywordDoesNotBlockReplacement(t *testing.T) {
-	for _, replacement := range []string{"rename", "replace", "extension"} {
-		t.Run(replacement, func(t *testing.T) {
-			t.Chdir(t.TempDir())
-			raw := "ShowSearchComponent: true\nSearch:\n  Mode: select\n  DefaultTarget: local\n  EnableKeywords: true\n  Engines:\n    - ID: old\n      Name: Old\n      URLTemplate: 'https://old.example/?q={query}'\n      Keyword: old\n      Enabled: true\n"
-			if replacement == "extension" {
-				raw += "      Extension: keep-me\n"
-			}
-			require.NoError(t, os.WriteFile("config.yml", []byte(raw), 0600))
-			opts, err := GetAllSettingsOptions()
-			require.NoError(t, err)
-			// A normal save retains unknown YAML fields, including the retired Keyword.
-			opts.Search.OpenNewTab = true
-			require.NoError(t, UpdateSearchOptions(true, false, opts.Search))
-			before, err := os.ReadFile("config.yml")
-			require.NoError(t, err)
-			require.Contains(t, string(before), "Keyword: old")
-			if replacement == "replace" {
-				opts.Search.Engines = []model.SearchEngine{{ID: "new", Name: "New", URLTemplate: "https://new.example/?q={query}", Enabled: true}}
-			} else {
-				opts.Search.Engines[0].ID = "new"
-			}
-			err = UpdateSearchOptions(true, false, opts.Search)
-			if replacement == "extension" {
-				require.ErrorContains(t, err, "extension fields")
-				after, readErr := os.ReadFile("config.yml")
-				require.NoError(t, readErr)
-				require.Equal(t, before, after)
-				return
-			}
-			require.NoError(t, err)
-			saved, err := GetAllSettingsOptions()
-			require.NoError(t, err)
-			require.Len(t, saved.Search.Engines, 1)
-			require.Equal(t, "new", saved.Search.Engines[0].ID)
-		})
-	}
 }

@@ -27,7 +27,7 @@ func TestReadIndexMatchesLegacyRendering(t *testing.T) {
 	for _, admin := range []bool{false, true} {
 		apps, bookmarks, err := data.LoadNavigationViews(true, true, admin, true)
 		require.NoError(t, err)
-		for _, mode := range []string{"all", "tabs", "collapse"} {
+		for _, mode := range []string{"all", "tabs"} {
 			opts := &model.Application{Locale: "en", Homepage: &model.HomepageOptions{CategoryNavigation: mode}}
 			for _, query := range []string{"", "ALPHA", "description", "not-found", "example", "client.test"} {
 				for _, selected := range []string{"", "a", "b", "secret", "missing"} {

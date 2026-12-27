@@ -1,13 +1,11 @@
 package data
 
 import (
-	"fmt"
 	"sync"
 
 	"github.com/soulteary/flare/config/model"
 	"github.com/soulteary/flare/internal/clock"
 	"github.com/soulteary/flare/internal/i18n"
-	"github.com/soulteary/flare/internal/search"
 )
 
 // settingsUpdateMu serializes read-modify-write operations within this process.
@@ -120,46 +118,6 @@ func UpdateLocation(location string) bool {
 	return saveAppConfigToYamlFile("config", options)
 }
 
-func UpdateSearch(showSearchComponent bool, disabledSearchAutoFocus bool) bool {
-	settingsUpdateMu.Lock()
-	defer settingsUpdateMu.Unlock()
-	options, err := GetAllSettingsOptions()
-	if err != nil {
-		return false
-	}
-	options.ShowSearchComponent = showSearchComponent
-	options.DisabledSearchAutoFocus = disabledSearchAutoFocus
-	return saveSearchConfigPreservingData(options) == nil
-}
-
-// UpdateSearchOptions validates and atomically saves search settings without changing other settings.
-func UpdateSearchOptions(showSearchComponent, disabledSearchAutoFocus bool, update *model.SearchOptions, revision ...string) error {
-	settingsUpdateMu.Lock()
-	defer settingsUpdateMu.Unlock()
-	var next *model.SearchOptions
-	if update != nil {
-		normalized := search.Normalize(update)
-		if err := search.Validate(normalized); err != nil {
-			return err
-		}
-		next = &normalized
-	}
-	options, err := GetAllSettingsOptions()
-	if err != nil {
-		return err
-	}
-	options.ShowSearchComponent = showSearchComponent
-	options.DisabledSearchAutoFocus = disabledSearchAutoFocus
-	options.Search = next
-	if len(revision) > 0 && revision[0] != "" {
-		options.ConfigRevision = revision[0]
-	}
-	if err := saveSearchConfigPreservingData(options); err != nil {
-		return fmt.Errorf("could not save search settings: %w", err)
-	}
-	return nil
-}
-
 func GetAllSettingsOptions() (model.Application, error) {
 	options, err := loadAppConfigFromYaml("config")
 	if err != nil {
@@ -213,12 +171,13 @@ func UpdateAppearance(update model.Application) bool {
 	options.ShowBookmarks = update.ShowBookmarks
 	options.HideSettingsButton = update.HideSettingsButton
 	options.HideHelpButton = update.HideHelpButton
+	options.ShowSearchComponent = update.ShowSearchComponent
+	options.DisabledSearchAutoFocus = update.DisabledSearchAutoFocus
 	options.HideVersion = update.HideVersion
 	options.EnableEncryptedLink = update.EnableEncryptedLink
 	options.IconMode = update.IconMode
 	options.IconRefreshDays = update.IconRefreshDays
 	options.IconRetryHours = update.IconRetryHours
-	options.KeepLetterCase = update.KeepLetterCase
 	if update.Locale != "" {
 		locale, ok := i18n.ParseLocale(update.Locale)
 		if !ok {

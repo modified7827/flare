@@ -48,7 +48,7 @@ func homepageCSRFApp(t *testing.T, trusted bool, visibility string) (*fiber.App,
 	return app, store
 }
 
-func TestHomepageCSRFOnlyForProtectedVisibleSearch(t *testing.T) {
+func TestHomepageGETSearchBindsNoCSRF(t *testing.T) {
 	for _, role := range []string{"trusted", "anonymous", "authenticated"} {
 		t.Run(role, func(t *testing.T) {
 			app, store := homepageCSRFApp(t, role == "trusted", "DEFAULT")
@@ -61,8 +61,7 @@ func TestHomepageCSRFOnlyForProtectedVisibleSearch(t *testing.T) {
 				name := auth.RequestHandleSessionName("home-csrf-test", 5005) + "_" + store.Info().InstanceID
 				client.Jar.SetCookies(origin, []*http.Cookie{{Name: name, Value: token, Path: "/"}})
 			}
-			// Returning to false also verifies that neither an existing browser
-			// binding nor a previously populated template map leaks a token.
+			// 搜索组件开/关两态下主页均为纯读视图：不得输出管理令牌、不得绑定会话。
 			for index, search := range []bool{false, true, false} {
 				require.NoError(t, os.WriteFile("config.yml", []byte(fmt.Sprintf(
 					"Title: CSRF test\nShowSearchComponent: %t\nShowApps: true\nShowBookmarks: true\nShowDateTime: false\nShowWeather: false\nTheme: blackboard\n", search)), 0600))
@@ -73,10 +72,8 @@ func TestHomepageCSRFOnlyForProtectedVisibleSearch(t *testing.T) {
 					response.Body.Close()
 					require.NoError(t, err)
 					require.Equal(t, http.StatusOK, response.StatusCode, path)
-					wantToken := search && role != "trusted" && path != "/bookmarks"
-					require.Equal(t, wantToken, homepageCSRFField.Match(body), "step %d %s", index, path)
-					wantCookie := wantToken && role != "authenticated"
-					require.Equal(t, wantCookie, len(response.Header.Values("Set-Cookie")) > 0, "step %d %s", index, path)
+					require.False(t, homepageCSRFField.Match(body), "step %d %s", index, path)
+					require.Empty(t, response.Header.Values("Set-Cookie"), "step %d %s", index, path)
 				}
 			}
 		})
@@ -100,7 +97,7 @@ func testTrustedReadonlyPagesKeepManagementCSRF(t *testing.T, visible bool) {
 	require.NoError(t, err)
 	response.Body.Close()
 	require.Empty(t, response.Header.Values("Set-Cookie"))
-	response, err = client.PostForm(base+"/", url.Values{"search": {"missing"}})
+	response, err = client.Get(base + "/?search=missing")
 	require.NoError(t, err)
 	initialSearchBody, readErr := io.ReadAll(response.Body)
 	response.Body.Close()
@@ -147,7 +144,7 @@ func testTrustedReadonlyPagesKeepManagementCSRF(t *testing.T, visible bool) {
 		require.Empty(t, readResponse.Header.Values("Set-Cookie"))
 		require.False(t, homepageCSRFField.Match(readBody))
 	}
-	searchResponse, searchErr := client.PostForm(base+"/", url.Values{"search": {"missing"}})
+	searchResponse, searchErr := client.Get(base + "/?search=missing")
 	require.NoError(t, searchErr)
 	searchBody, searchErr := io.ReadAll(searchResponse.Body)
 	searchResponse.Body.Close()
@@ -169,8 +166,8 @@ func testTrustedReadonlyPagesKeepManagementCSRF(t *testing.T, visible bool) {
 	require.Contains(t, string(after), "updated")
 }
 
-// Private search still uses AuthRequired for POSTs and needs the visible form's
-// session-bound token. Trusted-mode optimization must not remove that proof.
+// 私有模式下主页 GET 仍需会话；搜索改纯 GET 后主页不再渲染 CSRF 字段，
+// 也不再接受任何 POST——可信模式的免令牌优化不得外溢到私有实例。
 func TestPrivateSearchRetainsCSRF(t *testing.T) {
 	app, store := homepageCSRFApp(t, false, "PRIVATE")
 	require.NoError(t, os.WriteFile("config.yml", []byte("ShowSearchComponent: true\nShowWeather: false\nTheme: blackboard\n"), 0600))
@@ -187,18 +184,11 @@ func TestPrivateSearchRetainsCSRF(t *testing.T) {
 	response.Body.Close()
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, response.StatusCode)
-	match := homepageCSRFField.FindSubmatch(body)
-	require.Len(t, match, 2)
-	for _, token := range []string{"", "invalid", string(match[1])} {
-		response, err = client.PostForm(base+"/", url.Values{"search": {"missing"}, "csrf-token": {token}})
-		require.NoError(t, err)
-		_, err = io.Copy(io.Discard, response.Body)
-		response.Body.Close()
-		require.NoError(t, err)
-		want := http.StatusForbidden
-		if token == string(match[1]) {
-			want = http.StatusOK
-		}
-		require.Equal(t, want, response.StatusCode)
-	}
+	require.False(t, homepageCSRFField.Match(body))
+	response, err = client.PostForm(base+"/", url.Values{"search": {"missing"}})
+	require.NoError(t, err)
+	_, err = io.Copy(io.Discard, response.Body)
+	response.Body.Close()
+	require.NoError(t, err)
+	require.Equal(t, http.StatusMethodNotAllowed, response.StatusCode)
 }

@@ -5,7 +5,6 @@ type Application struct {
 	ConfigRevision          string           `yaml:"-"`
 	AppVersion              string           `yaml:"AppVersion,omitempty"`
 	ConfigVersionState      string           `yaml:"-"`
-	Search                  *SearchOptions   `yaml:"Search,omitempty"`
 	Homepage                *HomepageOptions `yaml:"Homepage,omitempty"`
 	Clock                   *ClockOptions    `yaml:"Clock,omitempty"`
 	Title                   string           `yaml:"Title"`
@@ -33,6 +32,5 @@ type Application struct {
 	IconMode                string           `yaml:"IconMode"`
 	IconRefreshDays         int              `yaml:"IconRefreshDays,omitempty"`
 	IconRetryHours          int              `yaml:"IconRetryHours,omitempty"`
-	KeepLetterCase          bool             `yaml:"KeepLetterCase"`
 	Locale                  string           `yaml:"Locale"`
 }

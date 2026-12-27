@@ -75,7 +75,7 @@ func TestFormatting(t *testing.T) {
 	if got := Format("en", "missing_{value}", map[string]any{"value": "private"}); got != "missing_{value}" {
 		t.Fatalf("missing key substituted: %q", got)
 	}
-	if got := Tf("en", "search_result", "example"); got != "Search: example" {
+	if got := Tf("en", "icon_cache_stats_cached", 3); got != "3 sites currently cached" {
 		t.Fatal(got)
 	}
 	// Use an isolated formatter so this test never mutates the application's bundle.

@@ -113,11 +113,9 @@ func buildScenarios() map[string]scenario {
 			Path:   "/",
 		},
 		"home-search": {
-			Name:        "home-search",
-			Method:      http.MethodPost,
-			Path:        "/",
-			Body:        "search=example",
-			ContentType: "application/x-www-form-urlencoded",
+			Name:   "home-search",
+			Method: http.MethodGet,
+			Path:   "/?search=example",
 		},
 		"bookmarks": {
 			Name:   "bookmarks",

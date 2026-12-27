@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/soulteary/flare/config/model"
-	"github.com/soulteary/flare/internal/search"
 )
 
 // Independent settings pages must not overwrite each other's successful saves.
@@ -21,7 +20,6 @@ func TestConcurrentSettingsUpdatesPreserveIndependentFields(t *testing.T) {
 			t.Fatal("seed settings")
 		}
 		want := fmt.Sprintf("updated-%d", round)
-		searchOptions := model.SearchOptions{DefaultTarget: "bing", Engines: search.Presets()}
 		start := make(chan struct{})
 		failures := make(chan string, 5)
 		var workers sync.WaitGroup
@@ -30,11 +28,9 @@ func TestConcurrentSettingsUpdatesPreserveIndependentFields(t *testing.T) {
 			run  func() bool
 		}{
 			{"appearance", func() bool {
-				return UpdateAppearance(model.Application{Title: want, Footer: "retained footer", Locale: "en"})
+				return UpdateAppearance(model.Application{Title: want, Footer: "retained footer", Locale: "en", ShowSearchComponent: true, DisabledSearchAutoFocus: true})
 			}},
 			{"theme", func() bool { return UpdateThemeName(want) }},
-			{"search engines", func() bool { return UpdateSearchOptions(true, true, &searchOptions) == nil }},
-			{"legacy search", func() bool { return UpdateSearch(true, true) }},
 			{"weather", func() bool {
 				if round%2 == 0 {
 					return UpdateWeatherAndLocation(true, want)
@@ -67,8 +63,6 @@ func TestConcurrentSettingsUpdatesPreserveIndependentFields(t *testing.T) {
 		require.Equal(t, "en", got.Locale)
 		require.True(t, got.ShowSearchComponent)
 		require.True(t, got.DisabledSearchAutoFocus)
-		require.NotNil(t, got.Search)
-		require.Equal(t, "bing", got.Search.DefaultTarget)
 
 		if round%2 == 0 && !got.ShowWeather {
 			t.Fatalf("round %d lost weather toggle", round)

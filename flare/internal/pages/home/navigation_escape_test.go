@@ -60,7 +60,7 @@ func TestNavigationRenderersEscapeAdversarialSavedFields(t *testing.T) {
 			options := &model.Application{Locale: "en", OpenAppNewTab: newTab, OpenBookmarkNewTab: newTab, EnableEncryptedLink: encoded, IconMode: "FILLING"}
 			requireSafeNavigationDOM(t, string(GenerateApplicationsTemplate("", options)), payload)
 			requireSafeNavigationDOM(t, string(GenerateBookmarkTemplate("", options)), payload)
-			for _, mode := range []string{"all", "tabs", "collapse"} {
+			for _, mode := range []string{"all", "tabs"} {
 				categorized := fixture
 				categorized.Categories = []model.Category{{ID: `category" onclick="alert(1)`, Name: payload}}
 				require.True(t, data.SaveNormalBookmarks(categorized))

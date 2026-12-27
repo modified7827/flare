@@ -116,25 +116,13 @@ func displayBookmarkURL(raw string) string {
 	return strings.TrimSuffix(url, "/")
 }
 
-func writeBookmarkGroupStart(b *strings.Builder, category model.Category, collapse bool) {
-	if collapse {
-		b.WriteString(`<details class="bookmark-group-container bookmark-collapsible"><summary class="bookmark-group-title">`)
-	} else {
-		b.WriteString(`<div class="bookmark-group-container pull-left"><h3 class="bookmark-group-title">`)
-	}
+func writeBookmarkGroupStart(b *strings.Builder, category model.Category) {
+	b.WriteString(`<div class="bookmark-group-container pull-left"><h3 class="bookmark-group-title">`)
 	b.WriteString(html.EscapeString(category.Name))
-	if collapse {
-		b.WriteString(`</summary><ul class="bookmark-list">`)
-	} else {
-		b.WriteString(`</h3><ul class="bookmark-list">`)
-	}
+	b.WriteString(`</h3><ul class="bookmark-list">`)
 }
-func writeBookmarkGroupEnd(b *strings.Builder, collapse bool) {
-	if collapse {
-		b.WriteString(`</ul></details>`)
-	} else {
-		b.WriteString(`</ul></div>`)
-	}
+func writeBookmarkGroupEnd(b *strings.Builder) {
+	b.WriteString(`</ul></div>`)
 }
 
 func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Category, item func(int) model.Bookmark, matches []int, selected, filter, path string, options *model.Application, writeItem func(int)) {
@@ -180,13 +168,13 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 		growNavigationBuilder(b, boundedNavigationEstimate(estimate, 128+len(chosen.Name)))
 		renderCategoryNavigation(b, categories, selected, filter, path, options.Locale)
 		if count > 0 {
-			writeBookmarkGroupStart(b, chosen, false)
+			writeBookmarkGroupStart(b, chosen)
 			for _, index := range matches {
 				if belongs(index) {
 					writeItem(index)
 				}
 			}
-			writeBookmarkGroupEnd(b, false)
+			writeBookmarkGroupEnd(b)
 		}
 		return
 	}
@@ -229,7 +217,6 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 	if mode == "tabs" {
 		renderCategoryNavigation(b, categories, selected, filter, path, options.Locale)
 	}
-	collapse := mode == "collapse" && filter == ""
 	for _, category := range categories {
 		if selected != "" && category.ID != selected {
 			continue
@@ -238,21 +225,20 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 		if len(indexes) == 0 {
 			continue
 		}
-		writeBookmarkGroupStart(b, category, collapse)
+		writeBookmarkGroupStart(b, category)
 		for _, index := range indexes {
 			writeItem(index)
 		}
-		writeBookmarkGroupEnd(b, collapse)
+		writeBookmarkGroupEnd(b)
 	}
 }
 
-func renderBookmarksWithCategories(b *strings.Builder, bookmarks *[]model.Bookmark, category *model.Category, defaultCategory *model.Category, OpenBookmarkNewTab bool, EnableEncryptedLink bool, IconMode string, collapse ...bool) {
-	renderBookmarksWithCategoriesForRequest(b, bookmarks, category, defaultCategory, OpenBookmarkNewTab, EnableEncryptedLink, IconMode, nil, collapse...)
+func renderBookmarksWithCategories(b *strings.Builder, bookmarks *[]model.Bookmark, category *model.Category, defaultCategory *model.Category, OpenBookmarkNewTab bool, EnableEncryptedLink bool, IconMode string) {
+	renderBookmarksWithCategoriesForRequest(b, bookmarks, category, defaultCategory, OpenBookmarkNewTab, EnableEncryptedLink, IconMode, nil)
 }
 
-func renderBookmarksWithCategoriesForRequest(b *strings.Builder, bookmarks *[]model.Bookmark, category *model.Category, defaultCategory *model.Category, newTab, encoded bool, iconMode string, info *fn.DynamicURL, collapse ...bool) {
+func renderBookmarksWithCategoriesForRequest(b *strings.Builder, bookmarks *[]model.Bookmark, category *model.Category, defaultCategory *model.Category, newTab, encoded bool, iconMode string, info *fn.DynamicURL) {
 	opened := false
-	collapsible := len(collapse) > 0 && collapse[0]
 	for _, bookmark := range *bookmarks {
 		id := bookmark.Category
 		if id == "" {
@@ -262,13 +248,13 @@ func renderBookmarksWithCategoriesForRequest(b *strings.Builder, bookmarks *[]mo
 			continue
 		}
 		if !opened {
-			writeBookmarkGroupStart(b, *category, collapsible)
+			writeBookmarkGroupStart(b, *category)
 			opened = true
 		}
 		writeBookmarkItem(b, bookmark, newTab, encoded, iconMode, info)
 	}
 	if opened {
-		writeBookmarkGroupEnd(b, collapsible)
+		writeBookmarkGroupEnd(b)
 	}
 }
 

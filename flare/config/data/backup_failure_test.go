@@ -135,7 +135,10 @@ func TestBackupRefusalPreservesEntireUserTree(t *testing.T) {
 				writeBackupManifest(t, state)
 			}
 			before := snapshotConfigTree(t)
-			err := UpdateSearchOptions(false, false, nil)
+			// 搜索配置保存路径已随引擎功能移除；改为直接驱动同一套
+			// commit 机械验证备份损坏时的拒绝行为与错误内容。
+			raw := []byte("AppVersion: 1.0.0\nShowSearchComponent: true\n")
+			err := commitConfigDocument(getConfigPath("config"), raw, []byte("AppVersion: 2.0.0\nShowSearchComponent: false\n"), false)
 			require.ErrorContains(t, err, tc.want)
 			require.Equal(t, before, snapshotConfigTree(t))
 		})
@@ -181,7 +184,6 @@ func TestUpgradeRefusesInvalidDocumentWithoutTouchingUserFiles(t *testing.T) {
 			before := snapshotConfigTree(t)
 			_, err := GetAllSettingsOptions()
 			require.Error(t, err)
-			require.Error(t, UpdateSearchOptions(false, false, nil))
 			require.False(t, UpdateThemeName("blackboard"))
 			require.Equal(t, before, snapshotConfigTree(t))
 		})

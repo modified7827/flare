@@ -27,7 +27,7 @@ func (o HomepageOptions) Validate() error {
 		return fmt.Errorf("invalid desktop columns: %q", o.DesktopColumns)
 	}
 	switch o.CategoryNavigation {
-	case "", "all", "tabs", "collapse":
+	case "", "all", "tabs":
 	default:
 		return fmt.Errorf("invalid category navigation: %q", o.CategoryNavigation)
 	}

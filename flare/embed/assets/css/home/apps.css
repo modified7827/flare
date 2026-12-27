@@ -69,10 +69,6 @@
   user-select: none;
 }
 
-.app-content-uppercase #container-apps .apps-container .app-text {
-  text-transform: uppercase;
-}
-
 #container-apps .apps-container .app-text {
   margin-left: 46px;
   min-height: 38px;

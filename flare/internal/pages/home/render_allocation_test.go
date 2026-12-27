@@ -33,9 +33,7 @@ func TestNavigationRenderingPreservesExactHTML(t *testing.T) {
 		noCategories, empty          bool
 	}{
 		{name: "all", mode: "all"},
-		{name: "collapse", mode: "collapse"},
 		{name: "tabs-second", mode: "tabs", selected: "second"},
-		{name: "filtered-collapse", mode: "collapse", filter: "alpha"},
 		{name: "no-matches", mode: "all", filter: "not-present"},
 		{name: "no-categories", noCategories: true},
 		{name: "empty-no-categories", noCategories: true, empty: true},

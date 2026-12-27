@@ -63,11 +63,6 @@ func cloneApplication(value model.Application) model.Application {
 		copy := *value.Homepage
 		value.Homepage = &copy
 	}
-	if value.Search != nil {
-		copy := *value.Search
-		copy.Engines = slices.Clone(copy.Engines)
-		value.Search = &copy
-	}
 	return value
 }
 func cloneBookmarks(value model.Bookmarks) model.Bookmarks {

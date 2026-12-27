@@ -53,7 +53,6 @@ ShowWeather: true
 # 天气位置的显示和兼容值；请在天气设置中搜索、选择并保存准确地点
 Location: "北京市"
 # 保持界面中链接大小写和配置中一致
-KeepLetterCase: false
 # 界面语言 (zh / en)
 Locale: "zh"
 `)
@@ -230,9 +229,6 @@ func encodeAppConfig(doc *yaml.Node, original, result model.Application, writer 
 	result.AppVersion = writer
 	var patch yaml.Node
 	if err := patch.Encode(result); err != nil {
-		return nil, err
-	}
-	if err := rejectAmbiguousEngineReplacement(doc.Content[0], &patch); err != nil {
 		return nil, err
 	}
 	// Explicitly clear a previous structured location when a legacy API replaces it.

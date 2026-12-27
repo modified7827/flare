@@ -21,16 +21,19 @@ func TestCategoryLinksPreserveSearchAndEscape(t *testing.T) {
 	}
 }
 
-func TestCollapsibleCategoryPreservesItemsAndDefaultPlacement(t *testing.T) {
+func TestFlatCategoryPreservesItemsAndDefaultPlacement(t *testing.T) {
 	items := []model.Bookmark{{Name: "Implicit", URL: "https://example.com"}, {Name: "Explicit", URL: "https://example.com/2", Category: "first"}, {Name: "Other", URL: "https://example.com/3", Category: "second"}}
 	first := model.Category{ID: "first", Name: "First"}
 	var b strings.Builder
-	renderBookmarksWithCategories(&b, &items, &first, &first, false, false, "DEFAULT", true)
+	renderBookmarksWithCategories(&b, &items, &first, &first, false, false, "DEFAULT")
 	output := b.String()
-	for _, want := range []string{`<details`, `<summary`, `Implicit`, `Explicit`, `</details>`} {
+	for _, want := range []string{`Implicit`, `Explicit`} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("missing %s", want)
 		}
+	}
+	if strings.Contains(output, "<details") {
+		t.Fatal("category rendered collapsible details")
 	}
 	if strings.Contains(output, "Other") {
 		t.Fatal("other category leaked")
@@ -62,10 +65,5 @@ links:
 	output = string(GenerateBookmarkNavigationTemplate("match", "missing", "/", options))
 	if !strings.Contains(output, ">Default match<") || !strings.Contains(output, ">Explicit match<") {
 		t.Fatal("unknown category did not fall back to all")
-	}
-	options.Homepage.CategoryNavigation = "collapse"
-	output = string(GenerateBookmarkNavigationTemplate("match", "", "/", options))
-	if strings.Contains(output, "<details") {
-		t.Fatal("search results must not be hidden in closed details")
 	}
 }

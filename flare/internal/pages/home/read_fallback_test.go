@@ -81,7 +81,7 @@ func TestHomepageRoutesFailClosedOnInvalidConfiguration(t *testing.T) {
 	r, err := app.Test(httptest.NewRequest("POST", "/", strings.NewReader("search=test")))
 	require.NoError(t, err)
 	defer r.Body.Close()
-	require.Equal(t, 500, r.StatusCode)
+	require.Equal(t, 405, r.StatusCode)
 	// A failed read must not silently overwrite the original invalid document.
 	raw, err := os.ReadFile("config.yml")
 	require.NoError(t, err)

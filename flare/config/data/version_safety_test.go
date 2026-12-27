@@ -16,8 +16,8 @@ func TestDowngradeBlocksEverySettingsWriterWithoutSideEffects(t *testing.T) {
 		{"theme", func() bool { return UpdateThemeName("blackboard") }},
 		{"weather", func() bool { return UpdateWeatherAndLocation(true, "Beijing") }},
 		{"location", func() bool { return UpdateLocation("Shanghai") }},
-		{"search", func() bool { return UpdateSearch(false, true) }},
-		{"search options", func() bool { return UpdateSearchOptions(false, true, nil) == nil }},
+		{"theme", func() bool { return UpdateThemeName("light") }},
+		{"mode", func() bool { return UpdateThemeMode("auto") }},
 		{"appearance", func() bool { return UpdateAppearance(model.Application{Title: "changed"}) }},
 		{"direct save", func() bool { return saveAppConfigToYamlFile("config", model.Application{Title: "changed"}) }},
 	} {

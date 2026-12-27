@@ -75,12 +75,6 @@ func GenerateHelpTemplate() template.HTML {
 			Desc: "",
 		},
 		{
-			Name: "搜索设置",
-			URL:  define.SettingPages.Search.Path,
-			Icon: "lightningBoltCircle",
-			Desc: "",
-		},
-		{
 			Name: "界面设置",
 			URL:  define.SettingPages.Appearance.Path,
 			Icon: "leafCircle",

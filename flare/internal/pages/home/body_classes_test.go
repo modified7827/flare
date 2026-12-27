@@ -12,7 +12,7 @@ import (
 // TestHomepageBodyClassesRemainPlainText guards the template auto-escaping boundary.
 func TestHomepageBodyClassesRemainPlainText(t *testing.T) {
 	injected := `compact\" onclick=\"alert(1)`
-	options := model.Application{KeepLetterCase: true, Homepage: &model.HomepageOptions{
+	options := model.Application{Homepage: &model.HomepageOptions{
 		DesktopColumns: injected, MobileBookmarkLayout: injected,
 		NavigationTextSize: injected, TitleSize: injected,
 	}}
@@ -34,7 +34,7 @@ func TestHomepageBodyClassesRemainPlainText(t *testing.T) {
 		t.Fatalf("attribute value was not escaped: %s", output.String())
 	}
 	options = model.Application{Homepage: &model.HomepageOptions{MobileBookmarkLayout: "compact", DesktopColumns: "6"}}
-	if got := homepageBodyClasses(options); got != "desktop-columns-6 mobile-bookmarks-compact app-content-uppercase " {
+	if got := homepageBodyClasses(options); got != "desktop-columns-6 mobile-bookmarks-compact " {
 		t.Fatalf("unexpected classes: %q", got)
 	}
 }

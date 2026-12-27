@@ -20,8 +20,4 @@ func TestNavigationPrivateSentinelsAbsentBeforeRenderingAndSuggestions(t *testin
 	require.Empty(t, errText)
 	require.Contains(t, string(admin), "Hidden child sentinel")
 	require.NotContains(t, string(admin), "favicon/child.secret.example")
-	suggestions, err := collectSearchSuggestions(*options, "sentinel", nil)
-	require.NoError(t, err)
-	require.Len(t, suggestions, 1)
-	require.Equal(t, "Visible sentinel", suggestions[0].Name)
 }

@@ -18,7 +18,6 @@ import (
 	"github.com/soulteary/flare/internal/fn"
 	"github.com/soulteary/flare/internal/i18n"
 	"github.com/soulteary/flare/internal/pool"
-	searchcore "github.com/soulteary/flare/internal/search"
 	weatherui "github.com/soulteary/flare/internal/settings/weather"
 )
 
@@ -47,17 +46,14 @@ func RegisterRouting(e *fiber.App) {
 	if define.AppFlags.Visibility != "PRIVATE" {
 		e.Get(define.RegularPages.Home.Path, pageHome)
 		e.Get(define.RegularPages.Help.Path, renderHelp)
-		e.Post(define.RegularPages.Home.Path, pageSearch)
 		e.Get(define.RegularPages.Applications.Path, pageApplication)
 		e.Get(define.RegularPages.Bookmarks.Path, pageBookmark)
 	} else {
 		e.Get(define.RegularPages.Home.Path, auth.AuthRequired, pageHome)
 		e.Get(define.RegularPages.Help.Path, auth.AuthRequired, renderHelp)
-		e.Post(define.RegularPages.Home.Path, auth.AuthRequired, pageSearch)
 		e.Get(define.RegularPages.Applications.Path, auth.AuthRequired, pageApplication)
 		e.Get(define.RegularPages.Bookmarks.Path, auth.AuthRequired, pageBookmark)
 	}
-	registerSearchSuggestions(e)
 }
 
 func pageHome(c fiber.Ctx) error {
@@ -120,39 +116,6 @@ func renderHelp(c fiber.Ctx) error {
 	m["EditorEnabled"] = define.AppFlags.EnableEditor
 	m["OptionHideHelpButton"] = options.HideHelpButton
 	return renderClockPage(c, m, options, true)
-}
-
-func pageSearch(c fiber.Ctx) error {
-	options, err := requestSettings(c)
-	if err != nil {
-		return c.Status(http.StatusInternalServerError).SendString("config error")
-	}
-	query := c.FormValue("search")
-	target := c.FormValue("target")
-	// Missing target is the legacy POST contract, irrespective of the configured default.
-	if target == "" {
-		target = "local"
-	}
-	opts, _ := searchcore.Upgrade(options.Search)
-	configMessage := ""
-	if validationErr := searchcore.Validate(opts); validationErr != nil {
-		opts = searchcore.Normalize(nil)
-		configMessage = "External search configuration is invalid; local search remains available."
-		if target != "local" {
-			return renderSearch(c, "", query, "local", configMessage)
-		}
-	}
-	result, err := searchcore.Resolve(opts, query, target)
-	if err != nil {
-		return renderSearch(c, "", query, target, err.Error())
-	}
-	if result.URL != "" {
-		c.Set("Referrer-Policy", "no-referrer")
-		c.Set("Cache-Control", "no-store")
-		c.Set("Location", result.URL)
-		return c.SendStatus(http.StatusSeeOther)
-	}
-	return renderSearch(c, result.Query, result.Query, result.Target, configMessage)
 }
 
 func pageBookmark(c fiber.Ctx) error {
@@ -237,14 +200,7 @@ func pageApplication(c fiber.Ctx) error {
 }
 
 func render(c fiber.Ctx, filter string) error {
-	return renderSearch(c, filter, filter, "", "")
-}
-
-func renderSearch(c fiber.Ctx, filter, query, target, searchError string) error {
 	requested := c.Query("category")
-	if c.Method() == http.MethodPost {
-		requested = c.FormValue("category")
-	}
 	if requested != "" && !requestReadableCategory(c, requested, auth.CheckUserIsLogin(c)) {
 		return fiber.ErrNotFound
 	}
@@ -304,9 +260,6 @@ func renderSearch(c fiber.Ctx, filter, query, target, searchError string) error 
 		}
 	}
 	selected := c.Query("category")
-	if c.Method() == http.MethodPost {
-		selected = c.FormValue("category")
-	}
 	m["BookmarkCategory"] = selected
 	var bookmarks template.HTML
 	if options.ShowBookmarks {
@@ -322,7 +275,7 @@ func renderSearch(c fiber.Ctx, filter, query, target, searchError string) error 
 		m["SearchNoResults"] = searchHasNoResults(m, options, apps, bookmarks)
 	}
 	m["SearchKeyword"] = searchKeyword
-	PopulateSearch(m, options, query, target, searchError)
+	m["SearchQuery"] = filter
 	m["HasKeyword"] = hasKeyword
 	m["ShowSearchComponent"] = options.ShowSearchComponent
 	// Keep the script-free homepage while avoiding an unsolicited mobile keyboard.
@@ -346,17 +299,11 @@ func renderSearch(c fiber.Ctx, filter, query, target, searchError string) error 
 }
 
 func renderClockPage(c fiber.Ctx, m map[string]any, options model.Application, greeting bool) error {
-	// Trusted-mode navigation and search are read-only. Management forms
-	// obtain their own CSRF tokens independently of this renderer.
-	if options.ShowSearchComponent && !define.AppFlags.DisableLoginMode {
-		m["SecurityCSRFToken"] = auth.CSRFToken(c)
-	}
 	if options.Locale == "" {
 		options.Locale = "zh"
 	}
 	resolved := clock.Populate(m, options, time.Now(), greeting)
-	populateHybridSearch(m, options)
-	applyHomeScriptPolicy(c, resolved.Enhance, m["SearchHybrid"] == true, m["ShowSearchComponent"] == true)
+	applyHomeScriptPolicy(c, resolved.Enhance, m["ShowSearchComponent"] == true)
 	return c.Status(http.StatusOK).Render("home.html", m)
 }
 
@@ -370,13 +317,9 @@ func parseRequestURL(c fiber.Ctx) fn.DynamicURL {
 	return fn.ParseRequestURLTo(&r)
 }
 
-// homepageBodyClasses keeps appearance and letter-case preferences consistent on navigation pages.
+// homepageBodyClasses keeps appearance preferences consistent on navigation pages.
 func homepageBodyClasses(options model.Application) string {
-	classes := options.Homepage.Classes()
-	if !options.KeepLetterCase {
-		classes += "app-content-uppercase "
-	}
-	return classes
+	return options.Homepage.Classes()
 }
 
 func searchHasNoResults(m map[string]any, options model.Application, apps, bookmarks template.HTML) bool {

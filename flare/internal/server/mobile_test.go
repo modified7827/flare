@@ -22,8 +22,9 @@ func TestMobileSearchAutofocus(t *testing.T) {
 	opts, err := data.GetAllSettingsOptions()
 	require.NoError(t, err)
 	opts.Clock = &model.ClockOptions{TimezoneMode: "server"}
+	opts.ShowSearchComponent = true
+	opts.DisabledSearchAutoFocus = false
 	require.True(t, data.UpdateAppearance(opts))
-	require.True(t, data.UpdateSearch(true, false))
 	for _, tc := range []struct {
 		ua        string
 		autofocus bool
@@ -42,7 +43,8 @@ func TestMobileSearchAutofocus(t *testing.T) {
 		require.Contains(t, rec.Header().Values("Vary"), "User-Agent")
 		requirePinnedScripts(t, rec.Header().Get("Content-Security-Policy"), rec.Body.String())
 	}
-	require.True(t, data.UpdateSearch(true, true))
+	opts.DisabledSearchAutoFocus = true
+	require.True(t, data.UpdateAppearance(opts))
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 	require.NotContains(t, rec.Body.String(), "autofocus")
