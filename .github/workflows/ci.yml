@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: flare/go.mod
+          cache-dependency-path: flare/go.sum
+
+      # 模板/样式压缩内嵌是构建前置步骤，改了前端不跑这步会用到旧的生成产物
+      - name: Embed compressed assets
+        run: go run build/build.go
+        working-directory: flare
+
+      - name: Vet
+        run: go vet ./...
+        working-directory: flare
+
+      - name: Build
+        run: go build ./...
+        working-directory: flare
+
+      - name: Test
+        run: go test ./...
+        working-directory: flare

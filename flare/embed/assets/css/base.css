@@ -1,0 +1,203 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 明暗基底与强调色由 ThemeMode 决定：html[data-theme] 显式指定，
+   未指定时（auto 默认）跟随系统 prefers-color-scheme。 */
+body {
+  --color-background: #f5f7fa;
+  --color-primary: #1e293b;
+  --color-accent: #10a37f;
+  --panel-color: rgb(15 23 42 / 5%);
+  --panel-soft-color: rgb(15 23 42 / 4%);
+  --panel-hover-color: rgb(15 23 42 / 9%);
+  --border-color: rgb(15 23 42 / 14%);
+  --control-border-color: rgb(15 23 42 / 24%);
+  --muted-text-color: rgb(30 41 59 / 58%);
+  --accent-soft-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --shadow-color: rgb(15 23 42 / 8%);
+  --radius-card: 13px;
+  --radius-control: 8px;
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --spacing-ui: 10px;
+  background-color: var(--color-background);
+  transition: background-color 0.3s;
+  font-family: var(--font-stack);
+  font-size: 14px;
+}
+
+html[data-theme="dark"] body {
+  color-scheme: dark;
+  --color-background: #222222;
+  --color-primary: #e5e7eb;
+  --color-accent: #34d399;
+  --panel-color: rgb(255 255 255 / 7%);
+  --panel-soft-color: rgb(255 255 255 / 5%);
+  --panel-hover-color: rgb(255 255 255 / 11%);
+  --border-color: rgb(255 255 255 / 15%);
+  --control-border-color: rgb(255 255 255 / 24%);
+  --muted-text-color: rgb(229 231 235 / 58%);
+  --shadow-color: rgb(0 0 0 / 28%);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body {
+    color-scheme: dark;
+    --color-background: #222222;
+    --color-primary: #e5e7eb;
+  --color-accent: #34d399;
+    --panel-color: rgb(255 255 255 / 7%);
+    --panel-soft-color: rgb(255 255 255 / 5%);
+    --panel-hover-color: rgb(255 255 255 / 11%);
+    --border-color: rgb(255 255 255 / 15%);
+    --control-border-color: rgb(255 255 255 / 24%);
+    --muted-text-color: rgb(229 231 235 / 58%);
+    --shadow-color: rgb(0 0 0 / 28%);
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+div,
+p,
+a,
+span {
+  color: var(--color-primary);
+}
+
+a {
+  text-decoration: none;
+}
+
+.clearfix::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+
+h1 {
+  font-weight: 700;
+  font-size: 4em;
+  display: inline-block;
+}
+
+.app-content-uppercase h2 a,
+.app-content-uppercase .plugin-container h2 {
+  text-transform: uppercase;
+}
+
+h2 a {
+  font-weight: 900;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.pageview {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: block;
+}
+
+#page-home {
+  display: block;
+
+  overflow: auto;
+}
+
+.container {
+  padding: 25px 40px;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.pull-left {
+  float: left;
+}
+
+.pull-right {
+  float: right;
+}
+
+.no-select {
+  user-select: none;
+}
+
+#container-apps,
+#container-bookmarks {
+  margin: 1.5rem 0;
+}
+
+.plugin-container h2 {
+  font-weight: 900;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+#page-home .footer-container {
+  /* position: absolute; */
+  text-align: center;
+  bottom: 10px;
+  right: 40px;
+  opacity: 0.6;
+}
+
+#page-home .footer-container:hover {
+  opacity: 1;
+}
+
+#page-home.pageview .container {
+  min-width: 360px;
+}
+
+@media (max-width: 1200px) {
+  #page-home.pageview .container {
+    width: 90%;
+  }
+}
+
+@media (max-width: 768px) {
+  #page-home.pageview .container {
+    width: 90%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 375px) {
+  #page-home.pageview .container {
+    width: 100%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 1201px) {
+  #page-home.pageview .container {
+    width: 94%;
+    max-width: 1560px;
+    padding: 32px 56px;
+  }
+}
+@media (min-width: 2200px) {
+  #page-home.pageview .container {
+    max-width: 1800px;
+  }
+}
+
+/* Small screens must shrink with the viewport, including enlarged text. */
+@media (max-width: 768px) {
+  #page-home.pageview .container {
+    min-width: 0;
+    width: 100%;
+    padding: 20px 16px calc(120px + env(safe-area-inset-bottom));
+  }
+  #page-home .footer-container { overflow-wrap: anywhere; }
+  #page-home h1 { font-size: clamp(1.75rem, 8vw, 3rem); overflow-wrap: anywhere; }
+}

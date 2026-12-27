@@ -1,0 +1,5 @@
+app/*.yml
+app/favicons/
+/favicons/
+.env
+.claude/

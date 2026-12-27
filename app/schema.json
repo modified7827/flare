@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Flare Configuration Schema",
+  "description": "JSON Schema for validating Flare apps.yml and bookmarks.yml configuration files",
+  "definitions": {
+    "link": {
+      "type": "object",
+      "required": ["name", "link"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name of the link"
+        },
+        "link": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL of the link"
+        },
+        "icon": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$",
+          "description": "Material Design Icon name (without 'mdi-' prefix)"
+        },
+        "desc": {
+          "type": "string",
+          "description": "Description of the link"
+        },
+        "category": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "string", "minLength": 1 }
+          ],
+          "description": "Category ID or name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": {
+          "oneOf": [
+            { "type": "integer", "minimum": 1 },
+            { "type": "string", "minLength": 1 }
+          ],
+          "description": "Unique category identifier"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Category display title"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "title": "Apps Configuration (apps.yml)",
+      "type": "object",
+      "required": ["links"],
+      "properties": {
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/link" },
+          "description": "List of application links"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "Bookmarks Configuration (bookmarks.yml)",
+      "type": "object",
+      "required": ["links"],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/category" },
+          "description": "List of bookmark categories"
+        },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/link" },
+          "description": "List of bookmark links"
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+services:
+  flare:
+    container_name: flare
+    # 定制镜像（含无 scheme 自动补全补丁）：在 flare/dist 执行
+    # docker build -t flare . 后使用下行
+    image: flare
+    # 官方镜像回退方案（国内拉取走 1ms.run 镜像站，建议锁定版本）：
+    # image: docker.1ms.run/soulteary/flare:0.6.8
+    restart: unless-stopped
+    # 启用账号登陆模式（密码建议用 .env 文件存储，避免明文暴露）
+    # environment:
+      # 开启登陆后，未设置 FLARE_USER 时默认用户为 `flare`
+      # - FLARE_DISABLE_LOGIN=0
+      # - FLARE_USER=flare
+      # - FLARE_PASS=your_password
+      # 是否开启"使用向导"，访问 `/guide`
+      # - FLARE_GUIDE=1
+    # 如需配置环境变量，推荐使用 .env 文件
+    # env_file:
+    #   - .env
+    ports:
+      - 5005:5005
+    volumes:
+      - ./app:/app
+    # 安全加固配置
+    security_opt:
+      - no-new-privileges:true
+    # 健康检查（/ping 是应用内置的轻量探活端点，免登陆）
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:5005/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # 限制日志体积，避免长期运行写满磁盘
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
