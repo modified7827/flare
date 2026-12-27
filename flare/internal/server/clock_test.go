@@ -61,13 +61,13 @@ func TestClockCSPAndSettingsHTTP(t *testing.T) {
 	rec = get("/help")
 	// 帮助页 hero 与主页一致显示动态问候（页面标题由 sub-page-header 承担）
 	require.Contains(t, rec.Body.String(), "data-greetings=")
-	rec = get(define.SettingPages.Appearance.Path)
+	rec = get(define.SettingPages.Advanced.Path)
 	checkHash(rec, 1)
 	require.Regexp(t, `value=custom\s+selected`, rec.Body.String())
 	before, err := os.ReadFile("config.yml")
 	require.NoError(t, err)
 	form := url.Values{"clock-timezone-mode": {"custom"}, "clock-timezone": {"Local"}, "clock-dynamic": {"1"}, "clock-seconds": {"0"}, "title": {"must not save"}}
-	req := httptest.NewRequest(http.MethodPost, define.SettingPages.Appearance.Path, strings.NewReader(form.Encode()))
+	req := httptest.NewRequest(http.MethodPost, define.SettingPages.Advanced.Path, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)

@@ -23,7 +23,9 @@ import (
 func RegisterRouting(e *fiber.App) {
 	e.Get(define.SettingPages.Appearance.Path, auth.AuthRequired, pageAppearance)
 	e.Post(define.SettingPages.Appearance.Path, auth.AuthRequired, updateAppearanceOptions)
-	e.Post(define.SettingPages.Appearance.Path+"/icon-cache/refresh", auth.AuthRequired, refreshIconCache)
+	e.Get(define.SettingPages.Advanced.Path, auth.AuthRequired, pageAdvanced)
+	e.Post(define.SettingPages.Advanced.Path, auth.AuthRequired, updateAdvancedOptions)
+	e.Post(define.SettingPages.Advanced.Path+"/icon-cache/refresh", auth.AuthRequired, refreshIconCache)
 }
 
 // refreshIconCache 触发一轮手动图标扫描并重定向回外观设置页。
@@ -72,13 +74,15 @@ func refreshIconCache(c fiber.Ctx) error {
 			result = "running"
 		}
 	}
-	target := define.SettingPages.Appearance.Path + "?icon-cache=" + result
+	target := define.SettingPages.Advanced.Path + "?icon-cache=" + result
 	if wait > 0 {
 		target += "&wait=" + strconv.Itoa(wait)
 	}
 	return c.Redirect().Status(http.StatusSeeOther).To(target)
 }
 
+// updateAppearanceOptions 保存基础「界面」页字段；布局微调、时钟、加密链接与
+// 图标缓存等进阶字段由 updateAdvancedOptions 负责，本函数不感知也不覆盖。
 func updateAppearanceOptions(c fiber.Ctx) error {
 	var body struct {
 		OptionTitle              string `form:"title"`
@@ -93,15 +97,9 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 		HideSettingsButton       bool   `form:"hide-settings-button"`
 		HideVersion              bool   `form:"hide-version"`
 		HideHelpButton           bool   `form:"hide-help-button"`
-		EnableEncryptedLink      bool   `form:"enable-encrypted-link"`
-		IconMode                 string `form:"icon-mode"`
-		IconRefreshDays          int    `form:"icon-refresh-days"`
-		IconRetryHours           int    `form:"icon-retry-hours"`
 		ShowSearchComponent      bool   `form:"show-search-component"`
 		SearchAutoFocus          bool   `form:"search-auto-focus"`
 		Locale                   string `form:"locale"`
-		OptionCustomDay          string `form:"custom-day"`
-		OptionCustomMonth        string `form:"custom-month"`
 	}
 	if err := c.Bind().Body(&body); err != nil {
 		return c.Status(http.StatusForbidden).JSON("提交数据缺失")
@@ -114,15 +112,7 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 		body.Locale = locale
 	}
 	var update model.Application
-	if err := updateHomepageTypography(c, &update); err != nil {
-		return c.Status(err.Code).SendString(err.Message)
-	}
-
 	if err := updateHomepageNavigation(c, &update); err != nil {
-		return c.Status(err.Code).SendString(err.Message)
-	}
-
-	if err := updateClockOptions(c, &update); err != nil {
 		return c.Status(err.Code).SendString(err.Message)
 	}
 
@@ -138,9 +128,38 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 	update.HideSettingsButton = body.HideSettingsButton
 	update.HideHelpButton = body.HideHelpButton
 	update.HideVersion = body.HideVersion
-	update.EnableEncryptedLink = body.EnableEncryptedLink
 	update.ShowSearchComponent = body.ShowSearchComponent
 	update.DisabledSearchAutoFocus = !body.SearchAutoFocus
+	if body.Locale != "" {
+		update.Locale = body.Locale
+	}
+	return saveSettingsThenRender(c, func() bool { return data.UpdateAppearance(update) }, pageAppearance)
+}
+
+// updateAdvancedOptions 保存「高级」页字段：布局微调、时钟、加密链接与图标缓存。
+// 子解析器均从存量合并，未提交的字段保持原值。
+func updateAdvancedOptions(c fiber.Ctx) error {
+	var body struct {
+		EnableEncryptedLink bool   `form:"enable-encrypted-link"`
+		IconMode            string `form:"icon-mode"`
+		IconRefreshDays     int    `form:"icon-refresh-days"`
+		IconRetryHours      int    `form:"icon-retry-hours"`
+	}
+	if err := c.Bind().Body(&body); err != nil {
+		return c.Status(http.StatusForbidden).JSON("提交数据缺失")
+	}
+	var update model.Application
+	if err := updateHomepageTypography(c, &update); err != nil {
+		return c.Status(err.Code).SendString(err.Message)
+	}
+	if err := updateHomepageNavigation(c, &update); err != nil {
+		return c.Status(err.Code).SendString(err.Message)
+	}
+	if err := updateClockOptions(c, &update); err != nil {
+		return c.Status(err.Code).SendString(err.Message)
+	}
+
+	update.EnableEncryptedLink = body.EnableEncryptedLink
 	requestIconMode := strings.ToUpper(body.IconMode)
 	if requestIconMode != "DEFAULT" && requestIconMode != "FILLING" {
 		update.IconMode = "DEFAULT"
@@ -155,23 +174,32 @@ func updateAppearanceOptions(c fiber.Ctx) error {
 	if body.IconRetryHours >= 1 && body.IconRetryHours <= favicon.MaxIconRetryHours {
 		update.IconRetryHours = body.IconRetryHours
 	}
-	if body.Locale != "" {
-		update.Locale = body.Locale
-	}
+	return saveSettingsThenRender(c, func() bool { return data.UpdateAdvancedAppearance(update) }, pageAdvanced)
+}
+
+func saveSettingsThenRender(c fiber.Ctx, save func() bool, render func(fiber.Ctx) error) error {
 	if auth.PersistentSecurity(c) && !auth.Revalidate(c) {
 		return c.Status(http.StatusUnauthorized).SendString("AUTH_REQUIRED")
 	}
 	saved := false
-	if err := auth.AuthorizedWrite(c, func() error { saved = data.UpdateAppearance(update); return nil }); err != nil {
+	if err := auth.AuthorizedWrite(c, func() error { saved = save(); return nil }); err != nil {
 		return err
 	}
 	if !saved {
-		return c.Status(http.StatusInternalServerError).SendString("unable to save appearance settings")
+		return c.Status(http.StatusInternalServerError).SendString("unable to save settings")
 	}
-	return pageAppearance(c)
+	return render(c)
 }
 
 func pageAppearance(c fiber.Ctx) error {
+	return renderSettingsPage(c, "Appearance")
+}
+
+func pageAdvanced(c fiber.Ctx) error {
+	return renderSettingsPage(c, "Advanced")
+}
+
+func renderSettingsPage(c fiber.Ctx, pageName string) error {
 	options, err := data.GetAllSettingsOptions()
 	if err != nil {
 		return c.Status(http.StatusInternalServerError).SendString("config error")
@@ -186,7 +214,7 @@ func pageAppearance(c fiber.Ctx) error {
 	m["DebugMode"] = define.AppFlags.DebugMode
 	m["PageInlineStyle"] = define.GetPageInlineStyle()
 	m["ThemeMode"] = define.GetThemeMode()
-	m["PageName"] = "Appearance"
+	m["PageName"] = pageName
 	m["PageAppearance"] = define.GetAppBodyStyle()
 	m["SettingPages"] = define.SettingPages
 	m["SettingsURI"] = define.RegularPages.Settings.Path
@@ -259,7 +287,8 @@ func pageAppearance(c fiber.Ctx) error {
 	m["ClockTimezone"] = resolved.Options.Timezone
 	m["ClockServerZone"] = time.Local.String()
 	m["ClockServerTime"] = time.Now().Format("2006-01-02 15:04:05 MST")
-	if !define.AppFlags.DisableCSP {
+	// 仅高级页内联时钟预览脚本；基础页与其他设置页一样不含脚本、不带头。
+	if pageName == "Advanced" && !define.AppFlags.DisableCSP {
 		c.Set("Content-Security-Policy", clock.SettingsPolicy())
 	}
 	m["OptionLocale"] = options.Locale

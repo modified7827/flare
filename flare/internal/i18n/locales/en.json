@@ -16,6 +16,7 @@
   "nav_theme": "Theme",
   "nav_weather": "Weather",
   "nav_appearance": "Appearance",
+  "nav_advanced": "Advanced",
   "nav_others": "Others",
   "general_settings": "General",
   "module_settings": "Modules",
@@ -482,6 +483,9 @@
   "icon_cache_notice_cooldown": "Manual refresh is cooling down, please try again in %d minutes",
   "section_layout": "Layout",
   "section_links": "Links & Behavior",
+  "section_layout_details": "Fine-tune layout",
+  "section_clock": "Clock",
+  "section_security": "Security",
   "section_icons": "Icons",
   "section_elements": "Interface Elements",
   "icon_mode_switch_help": "When enabled, links without an icon automatically fetch and cache the site icon; when off, text only"

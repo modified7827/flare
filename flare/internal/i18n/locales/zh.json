@@ -16,6 +16,7 @@
   "nav_theme": "主题",
   "nav_weather": "天气",
   "nav_appearance": "界面",
+  "nav_advanced": "高级",
   "nav_others": "其他",
   "general_settings": "通用设置",
   "module_settings": "模块设置",
@@ -482,6 +483,9 @@
   "icon_cache_notice_cooldown": "手动刷新冷却中，请 %d 分钟后再试",
   "section_layout": "布局",
   "section_links": "链接与行为",
+  "section_layout_details": "布局微调",
+  "section_clock": "时钟",
+  "section_security": "安全",
   "section_icons": "图标",
   "section_elements": "界面元素",
   "icon_mode_switch_help": "开启后，没有图标的链接自动抓取网站自身图标并缓存到本地；关闭则仅显示文字"

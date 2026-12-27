@@ -33,6 +33,7 @@ func TestSiteLocaleAcrossPagesAndSettings(t *testing.T) {
 		require.True(t, data.UpdateAppearance(options))
 		for _, page := range []struct{ path, en, zh string }{
 			{"/settings/appearance", "General", "通用设置"},
+			{"/settings/advanced", "Fine-tune layout", "布局微调"},
 			{"/editor", "Save all data", "保存全部数据"},
 			{"/editor/transfer", "Import", "导入"},
 		} {

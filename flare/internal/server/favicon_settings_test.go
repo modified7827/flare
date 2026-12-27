@@ -23,11 +23,10 @@ func TestAppearanceIconFetchSettings(t *testing.T) {
 	require.NoError(t, err)
 	post := func(refresh, retry string) {
 		form := url.Values{
-			"title":             {"Layout"},
 			"icon-refresh-days": {refresh},
 			"icon-retry-hours":  {retry},
 		}
-		req := httptest.NewRequest(http.MethodPost, "/settings/appearance", strings.NewReader(form.Encode()))
+		req := httptest.NewRequest(http.MethodPost, "/settings/advanced", strings.NewReader(form.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)

@@ -174,10 +174,6 @@ func UpdateAppearance(update model.Application) bool {
 	options.ShowSearchComponent = update.ShowSearchComponent
 	options.DisabledSearchAutoFocus = update.DisabledSearchAutoFocus
 	options.HideVersion = update.HideVersion
-	options.EnableEncryptedLink = update.EnableEncryptedLink
-	options.IconMode = update.IconMode
-	options.IconRefreshDays = update.IconRefreshDays
-	options.IconRetryHours = update.IconRetryHours
 	if update.Locale != "" {
 		locale, ok := i18n.ParseLocale(update.Locale)
 		if !ok {
@@ -185,6 +181,36 @@ func UpdateAppearance(update model.Application) bool {
 		}
 		options.Locale = locale
 	}
+
+	return saveAppConfigToYamlFile("config", options)
+}
+
+// UpdateAdvancedAppearance saves the fields owned by the advanced settings page.
+// 与基础外观页共享同一配置文件，只覆盖本页字段，其余保持原值。
+func UpdateAdvancedAppearance(update model.Application) bool {
+	settingsUpdateMu.Lock()
+	defer settingsUpdateMu.Unlock()
+	if update.Homepage != nil && update.Homepage.Validate() != nil {
+		return false
+	}
+	if update.Clock != nil && clock.Validate(*update.Clock) != nil {
+		return false
+	}
+	options, err := GetAllSettingsOptions()
+	if err != nil {
+		return false
+	}
+
+	if update.Clock != nil {
+		options.Clock = update.Clock
+	}
+	if update.Homepage != nil {
+		options.Homepage = update.Homepage
+	}
+	options.EnableEncryptedLink = update.EnableEncryptedLink
+	options.IconMode = update.IconMode
+	options.IconRefreshDays = update.IconRefreshDays
+	options.IconRetryHours = update.IconRetryHours
 
 	return saveAppConfigToYamlFile("config", options)
 }

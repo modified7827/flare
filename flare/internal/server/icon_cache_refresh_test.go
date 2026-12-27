@@ -23,11 +23,11 @@ func TestIconCacheRefreshEndpointOffline(t *testing.T) {
 	handler, err := NewRouter(&model.Flags{Port: 5005, DisableLoginMode: true, EnableOfflineMode: true})
 	require.NoError(t, err)
 	for _, scope := range []string{"", "?scope=all", "?scope=missing", "?scope=bogus"} {
-		req := httptest.NewRequest(http.MethodPost, "/settings/appearance/icon-cache/refresh"+scope, nil)
+		req := httptest.NewRequest(http.MethodPost, "/settings/advanced/icon-cache/refresh"+scope, nil)
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)
 		require.Equal(t, http.StatusSeeOther, rec.Code, "scope %q", scope)
-		require.Equal(t, "/settings/appearance?icon-cache=offline", rec.Header().Get("Location"), "scope %q", scope)
+		require.Equal(t, "/settings/advanced?icon-cache=offline", rec.Header().Get("Location"), "scope %q", scope)
 	}
 }
 
@@ -53,8 +53,8 @@ func TestIconCacheRefreshScopeAndCooldown(t *testing.T) {
 		require.Equal(t, http.StatusSeeOther, rec.Code)
 		return rec
 	}
-	startedLocation := "/settings/appearance?icon-cache=started"
-	endpoint := "/settings/appearance/icon-cache/refresh"
+	startedLocation := "/settings/advanced?icon-cache=started"
+	endpoint := "/settings/advanced/icon-cache/refresh"
 
 	// missing 首次触发成功。
 	require.Eventually(t, func() bool {
@@ -62,19 +62,19 @@ func TestIconCacheRefreshScopeAndCooldown(t *testing.T) {
 	}, 2*time.Second, 5*time.Millisecond)
 	// 冷却中再次触发：重定向带 cooldown 与 wait 分钟数（刚触发，向上取整为 30）。
 	rec := post(endpoint + "?scope=missing")
-	require.Equal(t, "/settings/appearance?icon-cache=cooldown&wait=30", rec.Header().Get("Location"))
+	require.Equal(t, "/settings/advanced?icon-cache=cooldown&wait=30", rec.Header().Get("Location"))
 
 	// 共享冷却：missing 触发后，缺省 scope（all）与显式 scope=all 同样被拒绝——
 	// 两个按钮互斥，任一使用后另一个半小时内不可再用。
 	for _, target := range []string{endpoint, endpoint + "?scope=all"} {
 		rec = post(target)
 		location := rec.Header().Get("Location")
-		require.True(t, strings.HasPrefix(location, "/settings/appearance?icon-cache=cooldown&wait="), location)
+		require.True(t, strings.HasPrefix(location, "/settings/advanced?icon-cache=cooldown&wait="), location)
 	}
 
 	// 冷却中的设置在页面上禁用两个按钮并提示剩余分钟。
 	// 内联样式表本身含 :disabled 文本，必须按 formaction 之后的片段断言。
-	req := httptest.NewRequest(http.MethodGet, "/settings/appearance", nil)
+	req := httptest.NewRequest(http.MethodGet, "/settings/advanced", nil)
 	page := httptest.NewRecorder()
 	handler.ServeHTTP(page, req)
 	require.Equal(t, http.StatusOK, page.Code)
@@ -99,7 +99,7 @@ func TestIconCacheRefreshNoticeOnAppearancePage(t *testing.T) {
 	t.Setenv("FLARE_BASELINE", "1")
 	handler, err := NewRouter(&model.Flags{Port: 5005, DisableLoginMode: true, EnableOfflineMode: true})
 	require.NoError(t, err)
-	req := httptest.NewRequest(http.MethodGet, "/settings/appearance?icon-cache=offline", nil)
+	req := httptest.NewRequest(http.MethodGet, "/settings/advanced?icon-cache=offline", nil)
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -107,13 +107,13 @@ func TestIconCacheRefreshNoticeOnAppearancePage(t *testing.T) {
 	require.Contains(t, body, "settings-notice")
 	require.Contains(t, body, "离线模式下不抓取图标")
 	// 两个按钮分别带 scope 覆盖提交目标，统计文本带缓存数字。
-	require.Contains(t, body, `formaction="/settings/appearance/icon-cache/refresh?scope=all"`)
-	require.Contains(t, body, `formaction="/settings/appearance/icon-cache/refresh?scope=missing"`)
+	require.Contains(t, body, `formaction="/settings/advanced/icon-cache/refresh?scope=all"`)
+	require.Contains(t, body, `formaction="/settings/advanced/icon-cache/refresh?scope=missing"`)
 	require.Contains(t, body, "重新抓取全部图标")
 	require.Contains(t, body, "立即获取缺失图标")
 	require.Contains(t, body, "已缓存 0 个站点")
 	// 冷却提示条带分钟数插值。
-	req = httptest.NewRequest(http.MethodGet, "/settings/appearance?icon-cache=cooldown&wait=23", nil)
+	req = httptest.NewRequest(http.MethodGet, "/settings/advanced?icon-cache=cooldown&wait=23", nil)
 	rec = httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)

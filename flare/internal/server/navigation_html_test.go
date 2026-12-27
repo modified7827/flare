@@ -41,6 +41,8 @@ func TestNavigationFieldsAreTextAndEscapedAttributes(t *testing.T) {
 				settings.OpenAppNewTab = newTab
 				settings.OpenBookmarkNewTab = newTab
 				require.True(t, data.UpdateAppearance(settings))
+				// 加密链接归高级设置页持久化入口。
+				require.True(t, data.UpdateAdvancedAppearance(settings))
 				for _, path := range []string{"/", "/applications", "/bookmarks"} {
 					recorder := httptest.NewRecorder()
 					handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, path, nil))

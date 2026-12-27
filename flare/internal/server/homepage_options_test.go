@@ -21,8 +21,8 @@ func TestHomepageLayoutHTTP(t *testing.T) {
 	handler, err := NewRouter(&model.Flags{Port: 5005, DisableLoginMode: true, EnableOfflineMode: true})
 	require.NoError(t, err)
 	post := func(value string) *httptest.ResponseRecorder {
-		form := url.Values{"mobile-bookmark-layout": {value}, "title": {"Layout"}}
-		req := httptest.NewRequest(http.MethodPost, "/settings/appearance", strings.NewReader(form.Encode()))
+		form := url.Values{"mobile-bookmark-layout": {value}}
+		req := httptest.NewRequest(http.MethodPost, "/settings/advanced", strings.NewReader(form.Encode()))
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, req)

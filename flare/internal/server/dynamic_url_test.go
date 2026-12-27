@@ -30,6 +30,8 @@ func dynamicURLRouter(t *testing.T, encoded bool, target string) http.Handler {
 	options.EnableEncryptedLink = encoded
 	options.ShowApps, options.ShowBookmarks = true, true
 	require.True(t, data.UpdateAppearance(options))
+	// 加密链接字段归高级设置页所有，需要走高级页持久化入口。
+	require.True(t, data.UpdateAdvancedAppearance(options))
 	items := model.Bookmarks{Items: []model.Bookmark{{Name: "Dynamic", URL: target}}}
 	require.True(t, data.SaveFavoriteBookmarks(items))
 	require.True(t, data.SaveNormalBookmarks(items))

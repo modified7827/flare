@@ -39,6 +39,10 @@
         {{ template "settings-appearance.html" . }}
         {{ end }}
 
+        {{ if eq .PageName "Advanced" }}
+        {{ template "settings-advanced.html" . }}
+        {{ end }}
+
         {{ if eq .PageName "Others" }}
         {{ template "settings-others.html" . }}
         {{ end }}
@@ -50,6 +54,6 @@
 
     </div>
   </div>
-  {{ if ne .PageName "Appearance" }}<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')history.back();});</script>{{ end }}
+  {{ if and (ne .PageName "Appearance") (ne .PageName "Advanced") }}<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')history.back();});</script>{{ end }}
 </body>
 </html>
