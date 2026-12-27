@@ -37,5 +37,8 @@
 
 @media (max-width: 768px) {
   #page-settings .sidebar { position: static; float: none; width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; }
-  #page-settings .sidebar a { min-height: 44px; height: auto; line-height: 1.5; padding: 10px; }
+  /* 横排时左侧指示条语义不成立：改为对称圆角胶囊，仅靠底色+字重表达选中 */
+  #page-settings .sidebar a { min-height: 44px; height: auto; line-height: 1.5; padding: 10px 14px; border-left: none; border-radius: var(--radius-control); display: inline-flex; align-items: center; }
+  #page-settings .sidebar a.active { border-left: none; }
+  #page-settings .sidebar a.active:hover { border-left: none; }
 }
