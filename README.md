@@ -90,6 +90,8 @@ docker compose up -d
 
 ### 使用预构建镜像
 
+镜像为**多架构**（`linux/amd64`、`linux/arm64`、`linux/arm/v6`、`linux/arm/v7`），x86 服务器与 ARM 设备（树莓派、ARM NAS）拉取同一个 tag 即可：
+
 ```bash
 docker run -d --name flare \
   -p 5005:5005 -v $PWD/app:/app \
@@ -98,6 +100,12 @@ docker run -d --name flare \
 ```
 
 推送 tag 后 GitHub Actions 会自动构建并发布镜像到 GHCR。
+
+### 直接下载单文件二进制
+
+[GitHub Releases](https://github.com/modified7827/flare/releases) 每个版本提供 7 个平台的单文件二进制
+（linux amd64 / arm64 / armv6 / armv7 / 386、darwin amd64 / arm64），下载赋可执行权限即可运行，
+并附 `flare_checksums.txt` 校验文件。
 
 ### 源码构建
 

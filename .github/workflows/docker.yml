@@ -10,10 +10,21 @@ permissions:
   packages: write
 
 jobs:
-  build-push:
-    name: Build binary & push image to GHCR
+  binaries:
+    name: Build ${{ matrix.suffix }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: linux, goarch: amd64, goarm: "", suffix: linux-amd64 }
+          - { goos: linux, goarch: arm64, goarm: "", suffix: linux-arm64 }
+          - { goos: linux, goarch: arm, goarm: "6", suffix: linux-armv6 }
+          - { goos: linux, goarch: arm, goarm: "7", suffix: linux-armv7 }
+          - { goos: linux, goarch: "386", goarm: "", suffix: linux-386 }
+          - { goos: darwin, goarch: amd64, goarm: "", suffix: darwin-amd64 }
+          - { goos: darwin, goarch: arm64, goarm: "", suffix: darwin-arm64 }
     steps:
       - uses: actions/checkout@v6
 
@@ -22,21 +33,41 @@ jobs:
           go-version-file: flare/go.mod
           cache-dependency-path: flare/go.sum
 
-      - name: Build linux/amd64 binary into dist
+      - name: Embed assets and build binary
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+          SUFFIX: ${{ matrix.suffix }}
         run: |
           go run build/build.go
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o dist/flare .
+          CGO_ENABLED=0 go build -trimpath -ldflags "-w -s" -o "dist/flare-${SUFFIX}" .
         working-directory: flare
 
-      - name: Extract version from tag
-        id: ver
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: flare-${{ matrix.suffix }}
+          path: flare/dist/flare-${{ matrix.suffix }}
+          if-no-files-found: error
 
-      # 与私有仓 release/ 分发的 tar.gz 同构：二进制 + Dockerfile + install.sh，
-      # 免构建环境的服务器解压后 ./install.sh 即可跑
-      - name: Package single-file release tarball
-        run: tar -czf "$GITHUB_WORKSPACE/flare-linux-amd64.tar.gz" -C dist flare Dockerfile install.sh
-        working-directory: flare
+  release:
+    name: Publish GitHub Release
+    needs: binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: flare-*
+          path: dist-bin
+          merge-multiple: true
+
+      # 单文件二进制直接上架，不打 tar；checksums.txt 供用户校验
+      - name: Generate checksums
+        run: |
+          cd dist-bin
+          sha256sum flare-* > flare_checksums.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -44,7 +75,26 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Flare ${{ github.ref_name }}
           generate_release_notes: true
-          files: flare-linux-amd64.tar.gz
+          files: dist-bin/*
+
+  docker:
+    name: Build & push multi-arch image to GHCR
+    needs: binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      # linux 四架构二进制进入 docker 构建上下文，Dockerfile 按 TARGETARCH 选择
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: flare-linux-*
+          path: flare/dist
+          merge-multiple: true
+
+      - name: Extract version from tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
 
@@ -59,7 +109,7 @@ jobs:
         with:
           context: flare/dist
           push: true
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64,linux/arm/v6,linux/arm/v7
           tags: |
             ghcr.io/${{ github.repository }}:latest
             ghcr.io/${{ github.repository }}:${{ steps.ver.outputs.version }}
