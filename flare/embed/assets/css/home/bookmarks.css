@@ -140,10 +140,32 @@
 .bookmark-category-nav a:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
 
 .bookmark-category-nav { column-span: all; }
-/* 窄屏：胶囊纵向堆叠成列表，避免横向滚动条。 */
+/* 窄屏：分组导航竖列居左、书签列居右并排，避免横向滚动条。
+   导航存在时才启用双列网格；column-span 在网格容器中自动失效。 */
 @media (max-width: 768px) {
-  .bookmark-category-nav { flex-direction: column; align-items: stretch; gap: 6px; overflow-x: visible; }
-  .bookmark-category-nav a { justify-content: flex-start; }
+  #container-bookmarks .bookmark-groups:has(> .bookmark-category-nav) {
+    display: grid;
+    grid-template-columns: minmax(84px, 30%) minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: start;
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    overflow-x: visible;
+    column-span: none;
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav a {
+    justify-content: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-group-container { grid-column: 2; width: auto; }
 }
 /* 桌面列数是上限且保留最小可读列宽。column-width 不接受百分比，书签用 columns 简写；
    应用网格的百分比相对网格容器计算。 */
