@@ -1,0 +1,44 @@
+#page-settings .sidebar {
+  position: absolute;
+  left: 0;
+  width: 100px;
+  list-style: none;
+  /* 纵向排列并留出间隙：选中/hover 色块不再相连 */
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#page-settings .sidebar a {
+  padding-left: 10px;
+  border-left: 3px solid transparent;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  display: block;
+  height: 40px;
+  line-height: 40px;
+  transition: border-color .15s, color .15s, background .15s;
+}
+
+#page-settings .sidebar a:hover {
+  color: var(--accent-color);
+  background: var(--panel-hover-color);
+}
+
+#page-settings .sidebar a.active {
+  border-left: 3px solid var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  font-weight: 600;
+}
+
+#page-settings .sidebar a.active:hover {
+  border-left: 3px solid var(--accent-color);
+}
+
+@media (max-width: 768px) {
+  #page-settings .sidebar { position: static; float: none; width: 100%; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; }
+  /* 横排时左侧指示条语义不成立：改为对称圆角胶囊，仅靠底色+字重表达选中 */
+  #page-settings .sidebar a { min-height: 44px; height: auto; line-height: 1.5; padding: 10px 14px; border-left: none; border-radius: var(--radius-control); display: inline-flex; align-items: center; }
+  #page-settings .sidebar a.active { border-left: none; }
+  #page-settings .sidebar a.active:hover { border-left: none; }
+}

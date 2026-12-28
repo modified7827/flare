@@ -1,0 +1,19 @@
+{{ define "settings-links.html" }}<div class=setting-group-container>{{ if .LinksNotice }}<p class=settings-notice role=status>{{ T .Locale (print "links_notice_" .LinksNotice) }}</p>{{ end }}<h2>{{ T .Locale "links_summary" }}</h2><div class=form-group><p class=help-text>{{ T .Locale "links_summary_counts" }}: {{ .LinkTotal }} · {{ T .Locale "links_checkable" }}: {{ .LinkCheckable }} · {{ T .Locale "links_unchecked" }}: {{ .LinkUnchecked }}<p class=help-text>{{ T .Locale "links_cached" }}: {{ .LinkCached }} · {{ T .Locale "links_dead" }}: {{ .LinkDeadCount }} · {{ T .Locale "links_dup" }}: {{ .DupCount }}</p>{{ if .LinkLastScan }}<p class=help-text>{{ T .Locale "links_last_scan" }}: {{ .LinkLastScan }}</p>{{ end }}
+{{ if .ScanDoneAt }}<p class=help-text>{{ T .Locale "links_scan_finished" }}: {{ .ScanDoneAt }}</p>{{ end }}</div>{{ if .ScanRunning }}<div class=form-group><p class=settings-notice>{{ T .Locale "links_scanning" }}: {{ .ScanDone }}/{{ .ScanTotal }}<p class=help-text>{{ T .Locale "links_scanning_hint" }}</div>{{ else }}<form method=POST action="{{ .SettingPages.Links.Path }}/scan">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class=form-group style=display:flex;gap:8px;align-items:center;flex-wrap:wrap><button class=btn-submit>{{ T .Locale "links_scan" }}</button>
+<button name=force value=1 class=btn-secondary>{{ T .Locale "links_scan_full" }}</button></div><p class=help-text>{{ T .Locale "links_scan_help" }}</form>{{ end }}<h2>{{ T .Locale "links_dead" }}（{{ .LinkDeadCount }}）</h2>{{ if .DeadItems }}
+{{ range .DeadItems }}<div class=form-group><label>{{ .Name }} <span class=help-text>[{{ .Collection }}]</span></label>
+<input class=option-input readonly value="{{ .URL }}"><p class=help-text>{{ .Detail }} · {{ .CheckedAt }}<form method=POST action="{{ $.SettingPages.Links.Path }}/delete">{{ if $.SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ $.SecurityCSRFToken }}">{{ end }}
+<input type=hidden name=collection value="{{ .Collection }}">
+<input type=hidden name=url value="{{ .URL }}">
+<button class="btn-danger btn-sm">{{ T $.Locale "links_delete" }}</button></form></div>{{ end }}
+{{ else }}<p class=help-text>{{ T .Locale "links_none" }}</p>{{ end }}
+{{ if .IntranetItems }}<h2>{{ T .Locale "links_intranet" }}（{{ .IntranetCount }}）</h2><div class=form-group><p class=help-text>{{ T .Locale "links_intranet_help" }}</p><button type=button class=btn-secondary data-probe-all>{{ T .Locale "links_probe" }}</button></div>{{ range .IntranetItems }}<div class=form-group><label>{{ .Name }} <span class=help-text>[{{ .Collection }}]</span></label>
+<input class=option-input readonly value="{{ .URL }}"><p class=help-text>{{ .Detail }} · {{ .CheckedAt }} · <span data-probe-url="{{ .URL }}">{{ T $.Locale "links_probe_pending" }}</span><form method=POST action="{{ $.SettingPages.Links.Path }}/delete">{{ if $.SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ $.SecurityCSRFToken }}">{{ end }}
+<input type=hidden name=collection value="{{ .Collection }}">
+<input type=hidden name=url value="{{ .URL }}">
+<button class="btn-danger btn-sm">{{ T $.Locale "links_delete" }}</button></form></div>{{ end }}
+<script data-l-checking="{{ T .Locale "links_probe_checking" }}" data-l-ok="{{ T .Locale "links_probe_ok" }}" data-l-fail="{{ T .Locale "links_probe_fail" }}">{{ template "link-probe-script" }}</script>
+{{ end }}<h2>{{ T .Locale "links_dup" }}（{{ .DupCount }}）</h2>{{ if .DupGroups }}
+{{ range .DupGroups }}<div class=form-group><input class=option-input readonly value="{{ .URL }}">
+{{ range .Items }}<p class=help-text>· {{ .Name }} [{{ .Collection }}]</p>{{ end }}</div>{{ end }}
+{{ else }}<p class=help-text>{{ T .Locale "links_none" }}</p>{{ end }}</div>{{ end }}

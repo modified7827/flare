@@ -1,0 +1,89 @@
+/* ═══ Flare UI 设计令牌（参考 Bookmark ui 体系） ═══
+   三档明暗模式：data-theme="dark|light|auto"（默认 auto 跟随系统）。
+   html 未设置 data-theme 时同样按 auto 处理，保证样式库独立可用。 */
+:root {
+  --bg-color: #f5f7fa;
+  --panel-color: #ffffff;
+  --panel-soft-color: #f8fafc;
+  --panel-hover-color: #eef2f6;
+  --border-color: #e2e8f0;
+  --control-border-color: #cbd5e1;
+  --text-color: #1e293b;
+  --muted-text-color: #64748b;
+  --accent-color: #10a37f;
+  --accent-text-color: #0a6e55;
+  --accent-soft-color: rgb(16 163 127 / 10%);
+  --danger-color: #d03050;
+  --danger-border-color: rgb(208 48 80 / 45%);
+  --warn-color: #d98a0b;
+  --warn-bg: rgb(217 138 11 / 12%);
+  --info-color: #2080f0;
+  --shadow-color: rgb(15 23 42 / 8%);
+  --scrollbar-thumb-bg: #cacaca;
+  --scrollbar-thumb-hover-bg: #bcbcbc;
+  /* 悬浮层不透明底色：主页 body 会把 panel 系列覆盖成半透明，
+     弹窗/菜单/toast 必须用这组不透明的 surface 令牌，避免与下层内容叠影 */
+  --surface-color: #ffffff;
+  --surface-hover: #eef2f6;
+  --radius-card: 13px;
+  --radius-control: 8px;
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --spacing-ui: 10px;
+}
+/* 显式深色：data-theme="dark" 或 html.dark */
+html[data-theme="dark"],
+html.dark {
+  color-scheme: dark;
+  --bg-color: #222222;
+  --panel-color: #282828;
+  --panel-soft-color: #303030;
+  --panel-hover-color: #3a3a3a;
+  --border-color: #444444;
+  --control-border-color: #555555;
+  --text-color: #e5e7eb;
+  --muted-text-color: #94a3b8;
+  --accent-color: #34d399;
+  --accent-text-color: #34d399;
+  --accent-soft-color: rgb(52 211 153 / 14%);
+  --danger-color: #f0607e;
+  --danger-border-color: rgb(240 96 126 / 45%);
+  --warn-color: #f0a63c;
+  --warn-bg: rgb(240 166 60 / 12%);
+  --info-color: #5aa2f5;
+  --shadow-color: rgb(0 0 0 / 28%);
+  --scrollbar-thumb-bg: #454545;
+  --scrollbar-thumb-hover-bg: #5d5d5d;
+  --surface-color: #282828;
+  --surface-hover: #3a3a3a;
+}
+/* 自动：系统深色且未显式指定 light 时套用暗色令牌 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not(.light) {
+    color-scheme: dark;
+    --bg-color: #222222;
+    --panel-color: #282828;
+    --panel-soft-color: #303030;
+    --panel-hover-color: #3a3a3a;
+    --border-color: #444444;
+    --control-border-color: #555555;
+    --text-color: #e5e7eb;
+    --muted-text-color: #94a3b8;
+    --accent-color: #34d399;
+    --accent-soft-color: rgb(52 211 153 / 14%);
+    --danger-color: #f0607e;
+    --danger-border-color: rgb(240 96 126 / 45%);
+    --warn-color: #f0a63c;
+    --warn-bg: rgb(240 166 60 / 12%);
+    --info-color: #5aa2f5;
+    --shadow-color: rgb(0 0 0 / 28%);
+    --scrollbar-thumb-bg: #454545;
+    --scrollbar-thumb-hover-bg: #5d5d5d;
+    --surface-color: #282828;
+    --surface-hover: #3a3a3a;
+  }
+}
+
+/* Reduce Motion：关闭位移/渐显过渡，保留颜色即时切换。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}

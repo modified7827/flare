@@ -1,0 +1,66 @@
+{{ define "settings-appearance.html" }}<div class=setting-group-container><form method=POST action="{{ .SettingPages.Appearance.Path }}">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<h2>{{ T .Locale "general_settings" }}</h2><div class=form-group><label for=settings-locale>{{ T .Locale "language" }}</label>
+<select name=locale id=settings-locale><option value=zh {{ if eq .OptionLocale "zh" }}selected{{ end }}>{{ T .Locale "lang_zh" }}<option value=en {{ if eq .OptionLocale "en" }}selected{{ end }}>{{ T .Locale "lang_en" }}</select></div><div class=form-group><label for=settings-title>{{ T .Locale "custom_title" }}</label>
+<input name=title id=settings-title class=option-input placeholder="{{ T .Locale "site_title_placeholder" }}" value="{{.OptionTitle}}"></div><div class=form-group><label for=settings-header>{{ T .Locale "custom_header" }}</label>
+<textarea name=header id=settings-header class=option-input cols=30 rows=4 placeholder="{{ T .Locale "header_placeholder" }}">{{.OptionHeader}}</textarea><p class=help-text>{{ T .Locale "header_help" }}</div><div class=form-group><label for=settings-footer>{{ T .Locale "custom_footer" }}</label>
+<textarea name=footer id=settings-footer class=option-input cols=30 rows=10 placeholder="{{ T .Locale "footer_placeholder" }}">{{.OptionFooter}}</textarea><p class=help-text>{{ T .Locale "footer_help" }}</div><h2>{{ T .Locale "section_layout" }}</h2><div class=form-group><label for=bookmark-layout>{{ T .Locale "bookmark_layout" }}</label>
+<select id=bookmark-layout name=bookmark-layout><option value=groups {{if eq .BookmarkLayout "groups"}}selected{{end}}>{{ T .Locale "bookmark_layout_groups" }}<option value=sections {{if eq .BookmarkLayout "sections"}}selected{{end}}>{{ T .Locale "bookmark_layout_sections" }}</select><p class=help-text>{{ T .Locale "bookmark_layout_help" }}</div><div class=form-group><label for=category-navigation>{{ T .Locale "category_navigation" }}</label>
+<select id=category-navigation name=category-navigation><option value=all {{if eq .CategoryNavigation "all"}}selected{{end}}>{{ T .Locale "category_navigation_all" }}<option value=tabs {{if eq .CategoryNavigation "tabs"}}selected{{end}}>{{ T .Locale "category_navigation_tabs" }}</select><p class=help-text>{{ T .Locale "category_navigation_help" }}</div><div class=form-group><label for=default-category>{{ T .Locale "default_category" }}</label>
+<select id=default-category name=default-category><option value {{if eq .DefaultCategory ""}}selected{{end}}>{{ T .Locale "category_navigation_all" }}{{range .BookmarkCategories}}<option value="{{.ID}}" {{if eq $.DefaultCategory .ID}}selected{{end}}>{{.Name}}{{end}}</select><p class=help-text>{{ T .Locale "default_category_help" }}</div><div class=form-group><label for=nav-sort>{{ T .Locale "nav_sort" }}</label>
+<select id=nav-sort name=nav-sort><option value=manual {{if eq .NavSort "manual"}}selected{{end}}>{{ T .Locale "nav_sort_manual" }}<option value=clicks {{if eq .NavSort "clicks"}}selected{{end}}>{{ T .Locale "nav_sort_clicks" }}<option value=recent {{if eq .NavSort "recent"}}selected{{end}}>{{ T .Locale "nav_sort_recent" }}</select><p class=help-text>{{ T .Locale "nav_sort_help" }}</div><h2>{{ T .Locale "section_links" }}</h2><div class=form-group><label for=settings-open-app-newtab>{{ T .Locale "open_app_newtab" }}</label>
+{{ if .OptionOpenAppNewTab }}
+<select name=open-app-newtab id=settings-open-app-newtab><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=open-app-newtab id=settings-open-app-newtab><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><div class=form-group><label for=settings-open-bookmark-newtab>{{ T .Locale "open_bookmark_newtab" }}</label>
+{{ if .OptionOpenBookmarkNewTab }}
+<select name=open-bookmark-newtab id=settings-open-bookmark-newtab><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=open-bookmark-newtab id=settings-open-bookmark-newtab><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><h2>{{ T .Locale "module_settings" }}</h2><div class=form-group><label for=settings-show-title>{{ T .Locale "show_title_component" }}</label>
+{{ if .OptionShowTitle }}
+<select name=show-title id=settings-show-title><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=show-title id=settings-show-title><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div>{{ if .OptionShowTitle }}<div class=form-group><label for=settings-custom-greetings>{{ T .Locale "custom_greetings" }}</label>
+<input name=greetings id=settings-custom-greetings class=option-input placeholder="{{ T .Locale "greetings_placeholder" }}" value="{{.OptionGreetings}}"><p class=help-text>{{ T .Locale "greetings_help" }}</div>{{ end }}<div class=form-group><label for=settings-show-datetime>{{ T .Locale "show_datetime" }}</label>
+{{ if .OptionShowDateTime }}
+<select name=show-datetime id=settings-show-datetime><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=show-datetime id=settings-show-datetime><option value=1>{{ T .Locale "yes" }}<option value=0 selected>{{ T .Locale "no" }}</select>
+{{ end }}</div><div class=form-group><label for=settings-show-apps>{{ T .Locale "show_apps" }}</label>
+{{ if .OptionShowApps }}
+<select name=show-apps id=settings-show-apps><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=show-apps id=settings-show-apps><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><div class=form-group><label for=settings-show-bookmarks>{{ T .Locale "show_bookmarks" }}</label>
+{{ if .OptionShowBookmarks }}
+<select name=show-bookmarks id=settings-show-bookmarks><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=show-bookmarks id=settings-show-bookmarks><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><h2>{{ T .Locale "section_elements" }}</h2><div class=form-group><label id=show-search-label>{{ T .Locale "show_search_toolbar" }}</label>
+<label class=switch aria-labelledby=show-search-label><input type=checkbox name=show-search-component value=1 id="settings-show-search"{{ if .ShowSearchComponent }} checked{{ end }}>
+<span class=switch-track aria-hidden=true></span></label></div><div class=form-group><label id=search-autofocus-label>{{ T .Locale "search_auto_focus" }}</label>
+<label class=switch aria-labelledby=search-autofocus-label><input type=checkbox name=search-auto-focus value=1 id="settings-search-autofocus"{{ if .OptionSearchAutoFocus }} checked{{ end }}>
+<span class=switch-track aria-hidden=true></span></label></div><div class=form-group><label for=settings-hide-settings-button>{{ T .Locale "hide_settings_button" }}</label>
+{{ if .OptionHideSettingsButton }}
+<select name=hide-settings-button id=settings-hide-settings-button><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=hide-settings-button id=settings-hide-settings-button><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><div class=form-group><label for=settings-hide-help-button>{{ T .Locale "hide_help_button" }}</label>
+{{ if .OptionHideHelpButton }}
+<select name=hide-help-button id=settings-hide-help-button><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=hide-help-button id=settings-hide-help-button><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><div class=form-group><label for=settings-hide-version>{{ T .Locale "hide_version" }}</label>
+{{ if .OptionHideVersion }}
+<select name=hide-version id=settings-hide-version><option value=1 selected>{{ T .Locale "yes" }}<option value=0>{{ T .Locale "no" }}</select>
+{{ else }}
+<select name=hide-version id=settings-hide-version><option value=0 selected>{{ T .Locale "no" }}<option value=1>{{ T .Locale "yes" }}</select>
+{{ end }}</div><div class=form-group><input class=btn-submit type=submit value="{{ T .Locale "save_changes" }}"></div></form></div><div class=setting-group-container><form method=POST action="{{ .SettingPages.Appearance.Path }}/background" enctype=multipart/form-data>{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<h2>{{ T .Locale "background_image" }}</h2>{{ if .BackgroundNotice }}<p class=help-text>{{ .BackgroundNotice }}</p>{{ end }}
+{{ if .OptionBackgroundImage }}<div class=form-group><label>{{ T .Locale "background_current" }}</label>
+<input class=option-input value="{{ .OptionBackgroundImage }}" readonly></div>{{ end }}<div class=form-group><label for=background-file>{{ T .Locale "background_upload" }}</label>
+<input type=file name=file id=background-file class=option-input accept=image/png,image/jpeg,image/webp,image/gif><p class=help-text>{{ T .Locale "background_upload_help" }}</div><div class=form-group><input type=hidden name=action value=upload>
+<input class=btn-secondary type=submit value="{{ T .Locale "background_upload_submit" }}"></div></form><form method=POST action="{{ .SettingPages.Appearance.Path }}/background">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class=form-group><label for=background-url>{{ T .Locale "background_url" }}</label>
+<input name=url id=background-url class=option-input placeholder=https:// value="{{ if ne .OptionBackgroundImage "/background-image" }}{{ .OptionBackgroundImage }}{{ end }}"><p class=help-text>{{ T .Locale "background_url_help" }}</div><div class=form-group><input type=hidden name=action value=url>
+<input class=btn-submit type=submit value="{{ T .Locale "save_changes" }}"></div></form>{{ if .OptionBackgroundImage }}<form method=POST action="{{ .SettingPages.Appearance.Path }}/background">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class=form-group><input type=hidden name=action value=clear>
+<input class=btn-secondary type=submit value="{{ T .Locale "background_clear" }}"></div></form>{{ end }}</div>{{ end }}

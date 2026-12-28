@@ -1,0 +1,32 @@
+{{ define "settings-theme.html" }}
+<div class="setting-group-container">
+    <form method="POST" action="{{ .SettingPages.Theme.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+        <h2>{{ T .Locale "settings_theme" }}</h2>
+        <div class="theme-mode-group">
+            <p class="theme-mode-label">{{ T .Locale "theme_mode" }}</p>
+            <div class="theme-mode-options">
+                <button class="theme-mode-option{{ if or (eq .ThemeMode "auto") (not .ThemeMode) }} active{{ end }}" type="submit" name="theme_mode" value="auto">{{ T .Locale "theme_mode_auto" }}</button>
+                <button class="theme-mode-option{{ if eq .ThemeMode "dark" }} active{{ end }}" type="submit" name="theme_mode" value="dark">{{ T .Locale "theme_mode_dark" }}</button>
+                <button class="theme-mode-option{{ if eq .ThemeMode "light" }} active{{ end }}" type="submit" name="theme_mode" value="light">{{ T .Locale "theme_mode_light" }}</button>
+            </div>
+        </div>
+        <div class="accent-group">
+            <p class="theme-mode-label">{{ T .Locale "accent_color" }}</p>
+            <p class="accent-hint">{{ T .Locale "accent_color_hint" }}</p>
+            <div class="accent-picker">
+                {{range .AccentPresets}}
+                <button class="accent-swatch{{ if or (eq $.AccentColor .Color) (and (not $.AccentColor) .Default) }} active{{ end }}" type="submit" name="accent" value="{{.Color}}" style="--swatch: {{.Color}}" title="{{ T $.Locale .Name }}"><span class="sr-only">{{ T $.Locale .Name }}</span></button>
+                {{end}}
+                <div class="accent-custom">
+                <label class="accent-custom-circle{{ if .AccentCustomActive }} active{{ end }}" title="{{ T .Locale "accent_custom" }}">
+                    <input type="color" name="accent_custom" value="{{ if .AccentColor }}{{.AccentColor}}{{ else }}#10a37f{{ end }}">
+                    <span class="accent-custom-pen" aria-hidden="true"></span>
+                    <span class="sr-only">{{ T .Locale "accent_custom" }}</span>
+                </label>
+                <button class="btn-submit accent-apply" type="submit" name="accent_apply" value="1">{{ T .Locale "accent_apply" }}</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{{ end }}

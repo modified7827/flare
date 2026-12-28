@@ -1,0 +1,52 @@
+{{ define "settings-ai.html" }}<div class=setting-group-container>{{ if .APINotice }}<p class=settings-notice role=status>{{ T .Locale "api_token_regenerated" }}</p>{{ end }}<form method=POST action="{{ .SettingPages.AI.Path }}">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<h2>{{ T .Locale "section_ai_api" }}</h2><div class=form-group><label for=enable-api>{{ T .Locale "api_enable" }}</label>
+<select id=enable-api name=enable-api><option value=0 {{if not .APIEnabled}}selected{{end}}>{{ T .Locale "no" }}<option value=1 {{if .APIEnabled}}selected{{end}}>{{ T .Locale "yes" }}</select><p class=help-text>{{ T .Locale "api_enable_help" }}</div><div class=form-group><input type=submit class=btn-submit value="{{ T .Locale "save_changes" }}"></div></form><h2>{{ T .Locale "api_token_label" }}</h2><div class=form-group><label for=api-token>{{ T .Locale "api_token_label" }}</label>
+{{ if .APITokenError }}<p class=help-text>{{ T .Locale "api_token_unavailable" }}</p>{{ else }}
+<input id=api-token class=option-input readonly value="{{ .APIToken }}" style=font-family:monospace;max-width:480px><p class=help-text>{{ T .Locale "api_token_help" }}</p>{{ if .APITokenFromEnv }}<p class=help-text>{{ T .Locale "api_token_env_managed" }}</p>{{ end }}<div class=form-group style=display:flex;gap:8px;margin-top:8px><button type=button class=btn-secondary data-copy=token>{{ T .Locale "api_copy_token" }}</button>
+<button type=button class=btn-secondary data-copy=info>{{ T .Locale "api_copy_info" }}</button></div><p class=help-text id=api-copy-status role=status data-copied="{{ T .Locale "api_copied" }}"></p>{{ end }}</div>{{ if and (not .APITokenFromEnv) (not .APITokenError) }}<form method=POST action=/settings/ai/api-token/refresh>{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class=form-group><input type=submit class=btn-secondary value="{{ T .Locale "api_token_regenerate" }}"></div></form>{{ end }}<h2>{{ T .Locale "api_examples" }}</h2><div class=form-group><p class=help-text>{{ T .Locale "api_examples_help" }}<pre id=api-example style="font-family:monospace;font-size:12px;line-height:1.8;background:var(--panel-soft-color);border:1px solid var(--border-color);border-radius:var(--radius-control);padding:14px 16px;margin:0;overflow:auto"></pre></div><div class=form-group><a class=btn-secondary href=/api/skill.zip download=flare-skill.zip>{{ T .Locale "api_skill_download" }}</a><p class=help-text>{{ T .Locale "api_skill_help" }}</div><h2>{{ T .Locale "api_endpoints" }}</h2><div class=form-group><p class=help-text>{{ T .Locale "api_endpoints_help" }}<pre style="font-family:monospace;font-size:12px;line-height:1.8;background:var(--panel-soft-color);border:1px solid var(--border-color);border-radius:var(--radius-control);padding:14px 16px;margin:0;overflow:auto">GET    /api/health            {{ T .Locale "api_ep_health" }}
+GET    /api/skill.zip         {{ T .Locale "api_ep_skill" }}
+GET    /api/bookmarks         {{ T .Locale "api_ep_list" }}
+GET    /api/bookmarks/check   ?url=
+GET    /api/categories
+POST   /api/bookmarks         {url,name?,category?,collection?,private?,icon?,desc?,strategy?}
+PATCH  /api/bookmarks         {url,new_url?,name?,category?,private?,icon?,desc?}
+DELETE /api/bookmarks         {url,collection?}
+POST   /api/bookmarks/move    {url,category}
+POST   /api/batch             {ops:[{op:"create|update|delete|move",...}]}
+GET    /api/recyclebin        {{ T .Locale "api_ep_recyclebin" }}
+POST   /api/recyclebin/restore {ids:[..]}
+DELETE /api/recyclebin        {ids:[..]} / {all:true}</pre></div><h2>{{ T .Locale "recyclebin_title" }}</h2><div class=form-group><p class=help-text>{{ T .Locale "recyclebin_help" }}</p>{{ if .RecycleNotice }}<p class=help-text>{{ if eq .RecycleNotice "restored" }}{{ T .Locale "recyclebin_restored" }}{{ else if eq .RecycleNotice "purged" }}{{ T .Locale "recyclebin_purged" }}{{ else }}{{ T .Locale "recyclebin_error" }}{{ end }}</p>{{ end }}
+{{ if .RecycleEntries }}<table style=width:100%;border-collapse:collapse;font-size:13px><thead><tr style="text-align:left;border-bottom:1px solid var(--border-color)"><th style="padding:6px 8px">{{ T .Locale "name" }}<th style="padding:6px 8px">URL<th style="padding:6px 8px">{{ T .Locale "recyclebin_collection" }}<th style="padding:6px 8px">{{ T .Locale "recyclebin_deleted_at" }}<th style="padding:6px 8px"><tbody>{{ range .RecycleEntries }}<tr style="border-bottom:1px solid var(--border-color)"><td style="padding:6px 8px;word-break:break-all">{{ .Name }}<td style="padding:6px 8px;word-break:break-all;font-family:monospace;font-size:12px">{{ .URL }}<td style="padding:6px 8px">{{ .Collection }}<td style="padding:6px 8px;white-space:nowrap">{{ .DeletedAt }}<td style="padding:6px 8px;white-space:nowrap"><form method=POST action="{{ $.SettingPages.AI.Path }}/recyclebin/restore" style=display:inline>{{ if $.SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ $.SecurityCSRFToken }}">{{ end }}<input type=hidden name=id value="{{ .ID }}"><button class="btn-secondary btn-sm">{{ T $.Locale "recyclebin_restore" }}</button></form><form method=POST action="{{ $.SettingPages.AI.Path }}/recyclebin/purge" style=display:inline>{{ if $.SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ $.SecurityCSRFToken }}">{{ end }}<input type=hidden name=id value="{{ .ID }}"><button class="btn-danger btn-sm">{{ T $.Locale "recyclebin_delete" }}</button></form>{{ end }}</table><form method=POST action="{{ .SettingPages.AI.Path }}/recyclebin/purge">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<input type=hidden name=all value=1><div class=form-group style=margin-top:10px><input type=submit class=btn-danger value="{{ T .Locale "recyclebin_empty" }}"></div></form>{{ else }}<p class=help-text>{{ T .Locale "recyclebin_empty_state" }}</p>{{ end }}</div><script>
+    (function () {
+        var tokenEl = document.getElementById('api-token');
+        var statusEl = document.getElementById('api-copy-status');
+        var exampleEl = document.getElementById('api-example');
+        var token = tokenEl ? tokenEl.value : '';
+        var origin = location.origin;
+        var copiedMsg = statusEl ? statusEl.getAttribute('data-copied') : '';
+        var example = 'curl --noproxy \'*\' ' + origin + '/api/health\n'
+            + 'curl --noproxy \'*\' -H "X-API-Token: ' + token + '" ' + origin + '/api/bookmarks';
+        if (exampleEl) exampleEl.textContent = example;
+        function copy(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text);
+            }
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            return Promise.resolve();
+        }
+        document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var text = btn.getAttribute('data-copy') === 'info'
+                    ? 'Base URL: ' + origin + '\nToken: ' + token + '\n\n' + example
+                    : token;
+                copy(text).then(function () {
+                    if (statusEl) statusEl.textContent = copiedMsg;
+                });
+            });
+        });
+    })();
+    </script></div>{{ end }}

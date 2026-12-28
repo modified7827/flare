@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{HTMLLang .Locale}}" data-editor-asset-version="{{.EditorAssetVersion}}" data-theme="{{.ThemeMode}}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="csrf-token" content="{{.CSRFToken}}">
+<meta name="trusted-mode" content="{{.TrustedMode}}">
+<title>{{T .Locale "editor.legacy_table_editor_flare"}}</title>
+<link rel="stylesheet" href="/assets/ui/tokens.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/ui/controls.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/ui/frame.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/ui/back-home.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/editor/handsontable.full.min.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/editor-ui/icon-picker.css?v={{.EditorAssetVersion}}">
+<link rel="stylesheet" href="/assets/editor-ui/legacy.css?v={{.EditorAssetVersion}}">
+<script defer src="/assets/editor/handsontable.full.min.js?v={{.EditorAssetVersion}}"></script>
+<script defer src="/assets/editor/zh-CN.min.js?v={{.EditorAssetVersion}}"></script>
+<script defer src="/assets/editor-ui/icons.js?v={{.EditorAssetVersion}}"></script>
+<script defer src="/assets/editor-ui/legacy.js?v={{.EditorAssetVersion}}"></script>
+</head>
+<body style="{{.PageAppearance}}">
+<div id="editor-messages" data-messages="{{.EditorMessages}}" hidden></div>
+<div class="page-shell">
+  <div class="page-status">
+    <div class="page-status-lead">
+      <a class="back-home" href="/" title="{{T .Locale "editor.return_home"}}" aria-label="{{T .Locale "editor.return_home"}}"></a>
+      <div class="shell-page-title">{{T .Locale "editor.legacy_table_editor"}}</div>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="ui-btn primary update-data">{{T .Locale "editor.save_all_data"}}</button>
+    </div>
+  </div>
+  <aside id="recovery-warning" class="ui-tipbar warn" role="alert" hidden></aside>
+  <div class="toolbar-row">
+    <button type="button" id="add-app" class="ui-btn">＋ {{T .Locale "editor.add_application"}}</button>
+    <button type="button" id="add-bookmark" class="ui-btn">＋ {{T .Locale "editor.add_bookmark"}}</button>
+    <button type="button" id="manage-categories" class="ui-btn">{{T .Locale "editor.manage_categories"}}</button>
+    <button type="button" id="edit-bookmark" class="ui-btn" disabled>{{T .Locale "editor.edit_cell"}}</button>
+    <button type="button" id="delete-bookmark" class="ui-btn danger" disabled>{{T .Locale "editor.delete_selected_entry"}}</button>
+    <div class="spacer"></div>
+    <span class="filter-chips" role="group" aria-label="{{T .Locale "editor.all_locations"}}">
+      <button type="button" class="ui-chip active" data-filter="all">{{T .Locale "editor.filter_all"}}</button>
+      <button type="button" class="ui-chip" data-filter="apps">{{T .Locale "editor.filter_apps"}}</button>
+      <button type="button" class="ui-chip" data-filter="bookmarks">{{T .Locale "editor.filter_bookmarks"}}</button>
+    </span>
+    <label class="search-wrap"><input type="search" id="search" class="ui-input" autocomplete="off" placeholder="{{T .Locale "editor.filter_rows"}}"></label>
+  </div>
+  <div class="page-scroller ui-scroll" tabindex="0" role="region" aria-label="{{T .Locale "editor.entry_table_scroll_horizontally"}}"><div id="container-bookmarks"></div></div>
+  <div class="status-bar">
+    <span id="entry-stats"></span>
+    <span class="status-hint">{{T .Locale "editor.blank_row_delete_hint"}}</span>
+    <div class="spacer"></div>
+    <p id="save-status" class="status-text" role="status" aria-live="polite">{{T .Locale "editor.loading_data"}}</p>
+  </div>
+</div>
+<dialog id="categories-dialog" class="ui-dialog" aria-labelledby="categories-title">
+  <h2 id="categories-title">{{T .Locale "editor.manage_categories"}}</h2>
+  <p class="dialog-subtitle">{{T .Locale "editor.renaming_reordering_and_moving_update_pending_edits"}}</p>
+  <div id="category-list"></div>
+  <form id="category-add-form">
+    <label for="new-category-name">{{T .Locale "editor.new_category"}}</label>
+    <div class="inline-form"><input id="new-category-name" class="ui-input" autocomplete="off" aria-describedby="category-error"><button type="submit" class="ui-btn">{{T .Locale "editor.add"}}</button></div>
+    <p id="category-error" class="field-error" role="status"></p>
+  </form>
+  <div class="dialog-actions"><button type="button" id="close-categories" class="ui-btn primary">{{T .Locale "editor.done"}}</button></div>
+</dialog>
+<dialog id="icon-picker" class="ui-dialog" aria-labelledby="icon-picker-title">
+  <h2 id="icon-picker-title">{{T .Locale "editor.choose_a_built_in_icon"}}</h2>
+  <label for="icon-picker-search">{{T .Locale "editor.search_icon_names_english_keywords"}}</label>
+  <input id="icon-picker-search" class="ui-input" type="search" autocomplete="off" maxlength="100">
+  <p id="icon-picker-status" role="status" aria-live="polite"></p>
+  <div id="icon-picker-grid" class="icon-picker-grid"></div>
+  <div class="icon-picker-pages">
+    <button type="button" id="icon-picker-prev" class="ui-btn">{{T .Locale "editor.previous"}}</button>
+    <button type="button" id="icon-picker-next" class="ui-btn">{{T .Locale "editor.next"}}</button>
+    <button type="button" id="icon-picker-close" class="ui-btn">{{T .Locale "editor.cancel"}}</button>
+  </div>
+</dialog>
+<noscript><p>{{T .Locale "editor.the_editor_requires_javascript_the_navigation_homepage_remains_available"}}</p></noscript>
+</body>
+</html>

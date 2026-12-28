@@ -1,0 +1,73 @@
+{{ define "settings-account.html" }}
+<div class="setting-group-container">
+
+    {{ if .AccountNotice }}<p class="settings-notice" role="status">{{ .AccountNotice }}</p>{{ end }}
+
+    <h2>{{ T .Locale "section_account_info" }}</h2>
+    <div class="form-group">
+        <label>{{ T .Locale "account_username" }}</label>
+        <input type="text" class="option-input" readonly value="{{ if .AccountUsername }}{{ .AccountUsername }}{{ else }}{{ T .Locale "account_none" }}{{ end }}">
+        <p class="help-text">{{ T .Locale "account_mode" }}: {{ if .AccountMode }}{{ .AccountMode }}{{ else }}{{ T .Locale "account_none" }}{{ end }}</p>
+    </div>
+
+    <h2>{{ T .Locale "section_access_policy" }}</h2>
+    <form method="POST" action="{{ .SettingPages.Account.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+
+        <div class="form-group">
+            <label for="disable-login">{{ T .Locale "disable_login" }}</label>
+            <select id="disable-login" name="disable-login" {{ if .DisableLoginManaged }}disabled{{ end }}>
+                <option value="0" {{if not .DisableLogin}}selected{{end}}>{{ T .Locale "no" }}</option>
+                <option value="1" {{if .DisableLogin}}selected{{end}}>{{ T .Locale "yes" }}</option>
+            </select>
+            <p class="help-text">{{ T .Locale "disable_login_help" }}</p>
+            {{ if .DisableLoginManaged }}<p class="help-text">{{ T .Locale "env_managed" }}</p>{{ end }}
+        </div>
+
+        <div class="form-group">
+            <label for="visibility">{{ T .Locale "visibility" }}</label>
+            <select id="visibility" name="visibility" {{ if .VisibilityManaged }}disabled{{ end }}>
+                <option value="DEFAULT" {{if eq .Visibility "DEFAULT"}}selected{{end}}>{{ T .Locale "visibility_default" }}</option>
+                <option value="PRIVATE" {{if eq .Visibility "PRIVATE"}}selected{{end}}>{{ T .Locale "visibility_private" }}</option>
+            </select>
+            <p class="help-text">{{ T .Locale "visibility_help" }}</p>
+            {{ if .VisibilityManaged }}<p class="help-text">{{ T .Locale "env_managed" }}</p>{{ end }}
+        </div>
+
+        <div class="form-group">
+            <label for="idle-minutes">{{ T .Locale "session_idle_minutes" }}</label>
+            <input type="number" class="option-input" id="idle-minutes" name="idle-minutes" min="1" max="43200" value="{{ .IdleMinutes }}" {{ if .IdleManaged }}disabled{{ end }}>
+            <p class="help-text">{{ T .Locale "session_idle_help" }}</p>
+            {{ if .IdleManaged }}<p class="help-text">{{ T .Locale "env_managed" }}</p>{{ end }}
+        </div>
+
+        <div class="form-group">
+            <label for="absolute-hours">{{ T .Locale "session_absolute_hours" }}</label>
+            <input type="number" class="option-input" id="absolute-hours" name="absolute-hours" min="1" max="8760" value="{{ .AbsoluteHours }}" {{ if .AbsoluteManaged }}disabled{{ end }}>
+            <p class="help-text">{{ T .Locale "session_absolute_help" }}</p>
+            {{ if .AbsoluteManaged }}<p class="help-text">{{ T .Locale "env_managed" }}</p>{{ end }}
+        </div>
+
+        {{ if and (ne .AccountMode "local") (ne .AccountMode "deployment") }}
+        <h2>{{ T .Locale "creds_new_admin" }}</h2>
+        <p class="help-text">{{ T .Locale "creds_help" }}</p>
+        <div class="form-group">
+            <label for="new-username">{{ T .Locale "creds_username" }}</label>
+            <input type="text" class="option-input" id="new-username" name="new-username" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="new-password">{{ T .Locale "creds_password" }}</label>
+            <input type="password" class="option-input" id="new-password" name="new-password" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+            <label for="new-password-confirm">{{ T .Locale "creds_password_confirm" }}</label>
+            <input type="password" class="option-input" id="new-password-confirm" name="new-password-confirm" autocomplete="new-password">
+        </div>
+        {{ end }}
+
+        <p class="help-text">{{ T .Locale "account_save_note" }}</p>
+        <div class="form-group">
+            <input type="submit" class="btn-submit" value="{{ T .Locale "save_changes" }}">
+        </div>
+    </form>
+</div>
+{{ end }}

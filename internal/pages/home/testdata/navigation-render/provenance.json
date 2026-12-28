@@ -1,0 +1,62 @@
+{
+  "fixture_origin": "Manually transcribed pre-optimization HTML literals; independently validated against frozen pre-optimization renderer, never generated from optimized output.",
+  "reference_sources": {
+    "application.go": "3cfaeeffc603b42c44bc0bcc2ae050bb2d1d6e20b7f31a78cd10937c1e247ed3",
+    "bookmark.go": "c1774182c2249a472081df9e75dc9f4d8f6f1111c8674422771dc9a9dd051ded"
+  },
+  "validation": "Temporary renamed copies of both frozen renderer source files compiled in package home; TestFrozenBeforeRendererMatchesIndependentGoldens passed all 7 bookmark fixtures plus application fixture. Temporary source copies removed after validation.",
+  "regenerations": [
+    {
+      "reason": "Intentional renderer changes: first-letter placeholder for entries without icon, #container-bookmarks anchor on category navigation links.",
+      "method": "Temporary regen test mirroring TestNavigationRenderingPreservesExactHTML wrote outputs under linux build; diff reviewed before acceptance.",
+      "files": [
+        "all.html",
+        "application.html",
+        "no-categories.html",
+        "tabs-second.html"
+      ]
+    },
+    {
+      "reason": "Intentional renderer changes: title= hover attribute on bookmark anchors (#145), sanitized display text for unsafe schemes and userinfo stripping in display URL (#209).",
+      "method": "Same temporary regen test under linux build; diff reviewed before acceptance.",
+      "files": [
+        "all.html",
+        "application.html",
+        "empty-no-categories.html",
+        "no-categories.html",
+        "tabs-second.html"
+      ]
+    },
+    {
+      "reason": "Intentional renderer changes: data-nav-url/data-nav-name/data-nav-category attributes on entries and containers for homepage drag-sort and per-item action menu.",
+      "method": "Temporary regen test mirroring TestNavigationRenderingPreservesExactHTML wrote outputs under linux build; diff reviewed before acceptance.",
+      "files": [
+        "all.html",
+        "application.html",
+        "empty-no-categories.html",
+        "no-categories.html",
+        "tabs-second.html"
+      ]
+    },
+    {
+      "reason": "Intentional renderer change: data-nav-private attribute on private entries for the per-item private toggle in the admin action menu.",
+      "method": "Temporary regen test mirroring TestNavigationRenderingPreservesExactHTML wrote outputs under linux build; diff reviewed before acceptance.",
+      "files": [
+        "all.html",
+        "tabs-second.html"
+      ]
+    }
+  ],
+  "legacy_orphans": "collapse.html and filtered-collapse.html are not asserted by current tests; hashes below track on-disk state only.",
+  "fixture_sha256": {
+    "all.html": "d5ee9a0e2bfc99ed08bfaf8c0eb30a529ce7a8feea9346e705fa5f80f86549eb",
+    "application.html": "a3f60ea88c94f437763d1cb22be75a748e8078ff051ae567cc1eb7d8c5be6af8",
+    "collapse.html": "73cc84394152bdff57b6eec29515e813edfd623d4efdc2820a07e9543d8951ae",
+    "empty-no-categories.html": "a0c0b2377a18348e674157db21a99fe35fb3e6baf5bc3c460936df44702a7f3e",
+    "filtered-collapse.html": "de093a02a09011d7d5f018e5c0a6902ae30240b8768fcced0a7ce8cd7ef90028",
+    "no-categories.html": "773fa8bee582ca9088500c13d92a9f122be7e9f95c86e5a01cba859ae7c50479",
+    "no-matches.html": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tabs-second.html": "e202f3417d34ab21f0e1a19acc13a40f136a17bc79d3ed88b8d058021a32a773"
+  },
+  "reference_test_exit_code": 0
+}

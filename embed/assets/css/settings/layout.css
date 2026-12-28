@@ -1,0 +1,369 @@
+#page-settings .form-group label,
+#page-settings .form-group select,
+#page-settings .form-group input.btn-submit,
+#page-settings .form-group input.option-input {
+  display: block;
+}
+
+#page-settings .form-group select,
+#page-settings .form-group input.option-input {
+  margin: 8px 0;
+  width: 100%;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  background-color: var(--panel-soft-color);
+  color: var(--text-color);
+  font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+#page-settings .form-group select:focus,
+#page-settings .form-group input.option-input:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+}
+
+/* 数字输入框宽度收敛：天数/小时数值最多 3 位，撑满整行会显得空旷失调 */
+#page-settings .form-group input.option-number {
+  width: 120px;
+}
+
+#page-settings .form-group .help-text {
+  font-size: 12px;
+  color: var(--muted-text-color);
+}
+
+/* 按钮三级层级：btn-submit 主操作（强调色填充）、btn-secondary 次要操作（中性面板）、
+   btn-danger 危险操作（红色描边）；btn-sm 为行内小按钮。
+   选择器按类名而非 input 元素匹配——button/a 元素同样生效。 */
+#page-settings .btn-submit,
+#page-settings .btn-secondary,
+#page-settings .btn-danger {
+  padding: 8px 18px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+  transition: filter .15s, background-color .15s, color .15s;
+}
+#page-settings .btn-submit {
+  border: 1px solid var(--accent-color);
+  background-color: var(--accent-color);
+  color: #fff;
+}
+#page-settings .btn-secondary {
+  border: 1px solid var(--control-border-color);
+  background-color: var(--panel-soft-color);
+  color: var(--text-color);
+}
+#page-settings .btn-danger {
+  border: 1px solid var(--danger-border-color);
+  background-color: transparent;
+  color: var(--danger-color);
+}
+#page-settings .btn-submit:hover { filter: brightness(1.08); }
+#page-settings .btn-secondary:hover { background-color: var(--panel-hover-color); }
+#page-settings .btn-danger:hover { background-color: var(--danger-color); color: #fff; }
+#page-settings a.btn-submit, #page-settings a.btn-secondary { display: inline-block; }
+#page-settings .btn-sm { padding: 3px 12px; font-size: 12px; }
+
+#page-settings .container {
+  padding: 25px 20px;
+  width: 100%;
+  margin: 0;
+}
+
+#page-settings h1 {
+  font-size: 30px;
+}
+
+#page-settings .main-container {
+  margin: 20px 0;
+  position: relative;
+}
+
+#page-settings .main-container .setting-group-container {
+  margin-left: 110px;
+}
+
+#page-settings.pageview .container {
+  min-width: 375px;
+}
+
+@media (min-width: 1201px) {
+  /* 宽屏不再用大 padding 把内容挤成窄条：90% 宽 + 上限 1400px，与其他页面观感一致 */
+  #page-settings.pageview .container {
+    width: 90%;
+    max-width: 1400px;
+    padding: 50px 64px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 1200px) {
+  #page-settings.pageview .container {
+    width: 90%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  #page-settings.pageview .container {
+    width: 90%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 375px) {
+  #page-settings.pageview .container {
+    width: 100%;
+    padding: 20px;
+    margin: 0 auto;
+  }
+}
+
+/* 快速定位条：吸顶工具栏，搜索过滤 + 分区芯片跳转。
+   z-index 低于全屏遮罩类，仅盖普通表单内容 */
+#page-settings .settings-quickbar {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-color, rgba(128,128,128,.25));
+  border-radius: var(--radius-control, 8px);
+  /* 必须不透明：半透底色会让滚动经过的表单文字透出重叠。
+     base 系 --panel-color 仅 5-7% alpha 不可用，用页面实底背景色，
+     靠边框+投影浮起（明暗主题均为纯色） */
+  background: var(--bg-color, #f5f7fa);
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+#page-settings .settings-quickbar-search {
+  flex: 1 1 140px;
+  min-width: 110px;
+  height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--control-border-color, rgba(128,128,128,.45));
+  border-radius: var(--radius-control, 8px);
+  background: var(--input-bg-color, transparent);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 13px;
+}
+#page-settings .settings-quickbar-search:focus {
+  border-color: var(--accent-color, #10a37f);
+  outline: none;
+}
+#page-settings .settings-quickbar-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#page-settings .settings-quickbar-chip {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--control-border-color, rgba(128,128,128,.45));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+#page-settings .settings-quickbar-chip:hover {
+  border-color: var(--accent-color, #10a37f);
+  color: var(--accent-color, #10a37f);
+}
+#page-settings .settings-quickbar-chip.active {
+  border-color: var(--accent-color, #10a37f);
+  background: var(--accent-color, #10a37f);
+  color: #fff;
+}
+/* 搜索过滤隐藏类：!important 压过各 form-group 自身 display */
+#page-settings .quickbar-hidden { display: none !important; }
+/* 吸顶条遮挡补偿：芯片跳转时标题不被盖住 */
+.setting-group-container h2 { scroll-margin-top: 74px; }
+
+/* 分组标题：除首个外带上间距+细分隔线，长表单分段可扫读 */
+.setting-group-container h2 {
+  margin: 28px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color, rgba(128,128,128,.25));
+}
+.setting-group-container h2:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.setting-group-container .form-group .help-text {
+  margin-bottom: 12px;
+}
+
+/* 开关控件：iOS 风格 toggle，用于布尔型设置项（如图标模式）。
+   input 视觉隐藏但保留可聚焦，轨道/滑块由 switch-track 伪元素绘制 */
+#page-settings .switch {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  height: 24px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+#page-settings .switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+#page-settings .switch .switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--control-border-color, rgba(128,128,128,.45));
+  transition: background .18s ease;
+  pointer-events: none;
+}
+#page-settings .switch .switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: transform .18s ease;
+}
+#page-settings .switch input:checked + .switch-track {
+  background: var(--accent-color, #10a37f);
+}
+#page-settings .switch input:checked + .switch-track::after {
+  transform: translateX(20px);
+}
+#page-settings .switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--accent-color, #10a37f);
+  outline-offset: 2px;
+}
+
+#page-settings .settings-notice {
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft-color);
+  overflow-wrap: anywhere;
+}
+
+#page-settings .btn-submit:disabled,
+#page-settings .btn-secondary:disabled,
+#page-settings .btn-danger:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.setting-group-container .form-group input.btn-submit,
+.setting-group-container .form-group input.btn-secondary,
+.setting-group-container .form-group input.btn-danger {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+#page-settings .form-group label {
+  margin-top: 12px;
+  margin-bottom: 6px;
+}
+
+#page-settings .form-group select,
+#page-settings .form-group input.option-input {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+#page-settings .form-group textarea {
+  resize: none;
+  width: 100%;
+  height: 80px;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  background-color: var(--panel-soft-color);
+  color: var(--text-color);
+  font: inherit;
+  margin-top: 6px;
+  margin-bottom: 6px;
+  transition: border-color .15s, box-shadow .15s;
+}
+#page-settings .form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+}
+
+#page-settings .form-about p {
+  line-height: 2;
+}
+#page-settings .form-about a {
+  margin: 0 4px;
+  border-bottom: 1px dotted #ccc;
+}
+#page-settings .form-about hr {
+  margin: 10px 0;
+}
+
+@media (max-width: 768px) {
+  #page-settings.pageview .container { min-width: 0; width: 100%; padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
+  #page-settings .main-container .setting-group-container { margin-left: 0; min-width: 0; }
+  #page-settings h1 { font-size: 1.8rem; overflow-wrap: anywhere; }
+  #page-settings .form-group select,
+  #page-settings .form-group input.option-input,
+  #page-settings .form-group textarea { min-height: 44px; font-size: 16px; }
+  #page-settings .form-group input.btn-submit { min-height: 44px; }
+  #page-settings .help-text, #page-settings .form-about { overflow-wrap: anywhere; }
+}
+
+
+/* Shared palette for editable settings controls on every settings page. */
+#page-settings input:not([type]),
+#page-settings input:is([type="text"], [type="password"], [type="email"], [type="url"], [type="search"], [type="number"], [type="tel"]),
+#page-settings select,
+#page-settings textarea {
+  background-color: var(--panel-soft-color);
+  color: var(--text-color);
+}
+#page-settings input::placeholder,
+#page-settings textarea::placeholder {
+  color: var(--muted-text-color);
+}
+
+/* ========== 吸底保存按钮：长页面无需滚到底即可保存 ==========
+   命中规则：form-group 的直接子元素为不带 formaction 的主保存按钮
+   （图标缓存两个手动按钮带 formaction，不受影响）。
+   不做整行横条——窄内容配满宽白底条头重脚轻；改为右下角紧凑悬浮按钮，
+   容器透明且点击穿透，只有按钮本体可点、带投影浮起。 */
+#page-settings .form-group:has(> input.btn-submit:not([formaction])) {
+  position: sticky;
+  bottom: 16px;
+  z-index: 39;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+#page-settings .form-group:has(> input.btn-submit:not([formaction])) > input.btn-submit {
+  pointer-events: auto;
+  box-shadow: 0 4px 16px rgba(0,0,0,.22);
+  border-radius: 22px;
+  padding-left: 22px;
+  padding-right: 22px;
+}
