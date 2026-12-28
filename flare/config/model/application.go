@@ -32,5 +32,6 @@ type Application struct {
 	IconMode                string           `yaml:"IconMode"`
 	IconRefreshDays         int              `yaml:"IconRefreshDays,omitempty"`
 	IconRetryHours          int              `yaml:"IconRetryHours,omitempty"`
+	EnableAPI               bool             `yaml:"EnableAPI,omitempty"`
 	Locale                  string           `yaml:"Locale"`
 }

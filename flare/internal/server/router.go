@@ -17,6 +17,7 @@ import (
 
 	"github.com/soulteary/flare/config/define"
 	"github.com/soulteary/flare/config/model"
+	"github.com/soulteary/flare/internal/api"
 	"github.com/soulteary/flare/internal/auth"
 	"github.com/soulteary/flare/internal/favicon"
 	"github.com/soulteary/flare/internal/logger"
@@ -32,6 +33,7 @@ import (
 	"github.com/soulteary/flare/internal/resources/ui"
 	"github.com/soulteary/flare/internal/security"
 	"github.com/soulteary/flare/internal/settings"
+	"github.com/soulteary/flare/internal/settings/ai"
 	"github.com/soulteary/flare/internal/settings/appearance"
 	"github.com/soulteary/flare/internal/settings/others"
 	"github.com/soulteary/flare/internal/settings/theme"
@@ -133,9 +135,9 @@ docker compose up -d flare</pre>
 		if err != nil {
 			return nil, fmt.Errorf("初始化请求来源: %w", err)
 		}
-		e.Use(guard)
+		e.Use(skipAPIWriteSource(guard))
 	} else {
-		e.Use(protectWriteSource)
+		e.Use(skipAPIWriteSource(protectWriteSource))
 	}
 	if err := auth.RequestHandle(e, stores...); err != nil {
 		return nil, fmt.Errorf("初始化认证: %w", err)
@@ -149,11 +151,13 @@ docker compose up -d flare</pre>
 	favicon.RegisterRoutes(e)
 	ui.RegisterRouting(e)
 	health.RegisterRouting(e)
+	api.RegisterRouting(e)
 	home.RegisterRouting(e)
 	settings.RegisterRouting(e)
 	theme.RegisterRouting(e)
 	weather.RegisterRouting(e)
 	appearance.RegisterRouting(e)
+	ai.RegisterRouting(e)
 	others.RegisterRouting(e)
 	if err := mdi.Init(); err != nil {
 		return nil, fmt.Errorf("初始化 MDI 资源: %w", err)

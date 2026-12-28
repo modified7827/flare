@@ -1,0 +1,51 @@
+{{ define "settings-ai.html" }}
+<div class="setting-group-container">
+
+    {{ if .APINotice }}<p class="settings-notice" role="status">{{ T .Locale "api_token_regenerated" }}</p>{{ end }}
+
+    <form method="POST" action="{{ .SettingPages.AI.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+
+        <h2>{{ T .Locale "section_ai_api" }}</h2>
+        <div class="form-group">
+            <label for="enable-api">{{ T .Locale "api_enable" }}</label>
+            <select id="enable-api" name="enable-api">
+                <option value="0" {{if not .APIEnabled}}selected{{end}}>{{ T .Locale "no" }}</option>
+                <option value="1" {{if .APIEnabled}}selected{{end}}>{{ T .Locale "yes" }}</option>
+            </select>
+            <p class="help-text">{{ T .Locale "api_enable_help" }}</p>
+        </div>
+        <button type="submit" class="btn-save">{{ T .Locale "save_changes" }}</button>
+    </form>
+
+    <h2>{{ T .Locale "api_token_label" }}</h2>
+    <div class="form-group">
+        <label for="api-token">{{ T .Locale "api_token_label" }}</label>
+        {{ if .APITokenError }}
+            <p class="help-text">{{ T .Locale "api_token_unavailable" }}</p>
+        {{ else }}
+            <input type="text" id="api-token" readonly value="{{ .APIToken }}" style="font-family:monospace;width:100%;max-width:480px;">
+            <p class="help-text">{{ T .Locale "api_token_help" }}</p>
+            {{ if .APITokenFromEnv }}<p class="help-text">{{ T .Locale "api_token_env_managed" }}</p>{{ end }}
+        {{ end }}
+    </div>
+    {{ if and (not .APITokenFromEnv) (not .APITokenError) }}
+    <form method="POST" action="/settings/ai/api-token/refresh">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+        <button type="submit" class="btn-save">{{ T .Locale "api_token_regenerate" }}</button>
+    </form>
+    {{ end }}
+
+    <h2>{{ T .Locale "api_endpoints" }}</h2>
+    <div class="form-group">
+        <p class="help-text">{{ T .Locale "api_endpoints_help" }}</p>
+        <pre style="font-family:monospace;font-size:12px;overflow:auto;">GET  /api/health            {{ T .Locale "api_ep_health" }}
+GET  /api/bookmarks         {{ T .Locale "api_ep_list" }}
+GET  /api/bookmarks/check   ?url=
+GET  /api/categories
+POST /api/bookmarks         {url,name?,category?,collection?,private?,icon?,desc?,strategy?}
+PATCH /api/bookmarks        {url,new_url?,name?,category?,private?,icon?,desc?}
+DELETE /api/bookmarks       {url,collection?}
+POST /api/bookmarks/move    {url,category}
+POST /api/batch             {ops:[{op:"create|update|delete|move",...}]}</pre>
+    </div>
+</div>
+{{ end }}

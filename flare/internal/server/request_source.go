@@ -100,3 +100,14 @@ func NewWriteSourceProtection() (fiber.Handler, error) {
 		return c.Next()
 	}, nil
 }
+
+// skipAPIWriteSource 对 /api/* 豁免浏览器写源检查：该前缀全部走令牌头鉴权，
+// 与 Cookie 会话无关，浏览器扩展等第三方客户端会带扩展源 Origin，不应被拦。
+func skipAPIWriteSource(next fiber.Handler) fiber.Handler {
+	return func(c fiber.Ctx) error {
+		if strings.HasPrefix(c.Path(), "/api/") {
+			return c.Next()
+		}
+		return next(c)
+	}
+}

@@ -215,6 +215,18 @@ func UpdateAdvancedAppearance(update model.Application) bool {
 	return saveAppConfigToYamlFile("config", options)
 }
 
+// UpdateAPIEnabled saves the third-party API switch owned by the AI settings page.
+func UpdateAPIEnabled(enable bool) bool {
+	settingsUpdateMu.Lock()
+	defer settingsUpdateMu.Unlock()
+	options, err := GetAllSettingsOptions()
+	if err != nil {
+		return false
+	}
+	options.EnableAPI = enable
+	return saveAppConfigToYamlFile("config", options)
+}
+
 // UpdateSelectedWeather atomically saves the display address and provider fields.
 func UpdateSelectedWeather(enable bool, location *model.WeatherLocation) bool {
 	settingsUpdateMu.Lock()

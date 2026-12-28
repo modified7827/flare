@@ -35,6 +35,7 @@ bookmarks.yml
 config.yml
 .flare-cookie-secret
 .flare-cookie-secret-*
+.flare-api-token
 
 RELEASE_*
 

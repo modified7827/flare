@@ -56,7 +56,7 @@
 - **搜索框 = 纯本地筛选**：输入即过滤书签与应用（快捷键 `/` 或 Ctrl+F 聚焦），不跳转外部搜索引擎
 - **分类切换导航**：标签式分类切换 + 可配置**默认分类**（打开主页直接落到指定分组），点击自动锚定书签区不回头顶
 - 窄屏下分类导航变**左侧竖列 + 右侧书签列**双列布局；触屏列内滚动，桌面鼠标移入展开全列
-- 子页（书签 / 应用 / 帮助）紧凑标题条导航，帮助页不带搜索框
+- 子页（书签 / 应用 / 功能菜单）紧凑标题条导航；原 `/help` 已重做为**功能菜单** `/features`（旧路径自动跳转）——首页 / 应用 / 书签 / 编辑器 / 导入导出 / 图标库 / 设置 / AI 集成一屏直达
 - 表格编辑器（`/editor`）：添加应用/书签独立按钮、类型筛选芯片、底部状态栏，空行保存即删除
 
   ![表格编辑器](docs/screenshots/editor.png)
@@ -66,6 +66,14 @@
 
 - 全站共享 `ui/tokens.css` 单一令牌体系（颜色 / 面板 / 圆角 / 字体栈），主页、设置、编辑器、迁移页同一份变量定义
 - 强调色自定义只需改一个变量，`color-mix` 自动派生柔和色阶
+
+### AI 集成 / 第三方 API
+
+- 设置 → **「AI 集成」独立页**：一键开关、令牌查看与重新生成，无需改配置文件
+- `/api/*` 全 CRUD：书签 / 应用的列表、查重、新建、更新、移动分类、删除、批量操作
+- Bearer 令牌鉴权，自动生成持久化到 `.flare-api-token`，可用 `FLARE_API_TOKEN` 环境变量固定
+- 面向快捷指令、浏览器扩展、AI agent 等自动化场景；免登录模式下 API 禁止创建私有条目
+- 接口文档见 [`docs/api.md`](docs/api.md)
 
 ### 安全与工程
 
@@ -90,8 +98,6 @@ docker compose up -d
 
 ### 使用预构建镜像
 
-镜像为**多架构**（`linux/amd64`、`linux/arm64`、`linux/arm/v6`、`linux/arm/v7`），x86 服务器与 ARM 设备（树莓派、ARM NAS）拉取同一个 tag 即可：
-
 ```bash
 docker run -d --name flare \
   -p 5005:5005 -v $PWD/app:/app \
@@ -100,12 +106,6 @@ docker run -d --name flare \
 ```
 
 推送 tag 后 GitHub Actions 会自动构建并发布镜像到 GHCR。
-
-### 直接下载单文件二进制
-
-[GitHub Releases](https://github.com/modified7827/flare/releases) 每个版本提供 7 个平台的单文件二进制
-（linux amd64 / arm64 / armv6 / armv7 / 386、darwin amd64 / arm64），下载赋可执行权限即可运行，
-并附 `flare_checksums.txt` 校验文件。
 
 ### 源码构建
 

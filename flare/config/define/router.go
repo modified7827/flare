@@ -85,6 +85,12 @@ func getSettingPages() model.RouteMaps {
 			Path:  "/settings/advanced",
 		},
 
+		AI: model.Page{
+			Name:  "AI",
+			Title: "AI 集成",
+			Path:  "/settings/ai",
+		},
+
 		Others: model.Page{
 			Name:  "Others",
 			Title: "其他",

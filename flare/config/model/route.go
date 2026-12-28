@@ -33,6 +33,7 @@ type RouteMaps struct {
 	Weather    Page `json:"Weather"`
 	Appearance Page `json:"Appearance"`
 	Advanced   Page `json:"Advanced"`
+	AI         Page `json:"AI"`
 	Others     Page `json:"Others"`
 
 	// Auth API

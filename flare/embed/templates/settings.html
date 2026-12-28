@@ -43,6 +43,9 @@
         {{ template "settings-advanced.html" . }}
         {{ end }}
 
+        {{ if eq .PageName "AI" }}
+        {{ template "settings-ai.html" . }}
+        {{ end }}
         {{ if eq .PageName "Others" }}
         {{ template "settings-others.html" . }}
         {{ end }}
