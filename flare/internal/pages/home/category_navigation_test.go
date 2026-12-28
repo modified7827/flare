@@ -11,7 +11,7 @@ func TestCategoryLinksPreserveSearchAndEscape(t *testing.T) {
 	var b strings.Builder
 	renderCategoryNavigation(&b, []model.Category{{ID: "a&b", Name: `<unsafe>`}}, "a&b", "x&y", "/bookmarks", "en")
 	output := b.String()
-	for _, want := range []string{`category=a%26b&amp;search=x%26y`, `&lt;unsafe&gt;`, `aria-current="page"`, `href="/bookmarks?search=x%26y"`} {
+	for _, want := range []string{`category=a%26b&amp;search=x%26y`, `&lt;unsafe&gt;`, `aria-current="page"`, `href="/bookmarks?category=&amp;search=x%26y#container-bookmarks"`} {
 		if !strings.Contains(output, want) {
 			t.Fatalf("missing %q: %s", want, output)
 		}

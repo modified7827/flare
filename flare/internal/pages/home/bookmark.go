@@ -277,9 +277,9 @@ func renderCategoryNavigation(b *strings.Builder, categories []model.Category, s
 	items := append([]model.Category{{Name: all}}, categories...)
 	for _, category := range items {
 		query := url.Values{}
-		if category.ID != "" {
-			query.Set("category", category.ID)
-		}
+		// 「全部」也显式携带空 category 参数：配置了默认分类时，
+		// 无参数的落地 URL 会解析到默认分类，必须靠显式空值回到全部。
+		query.Set("category", category.ID)
 		if filter != "" {
 			query.Set("search", filter)
 		}
@@ -287,6 +287,8 @@ func renderCategoryNavigation(b *strings.Builder, categories []model.Category, s
 		if len(query) > 0 {
 			href += "?" + query.Encode()
 		}
+		// 锚点落到书签区：点分类后整页重载不再回到页面顶部反复滑动。
+		href += "#container-bookmarks"
 		b.WriteString(`<a href="`)
 		b.WriteString(html.EscapeString(href))
 		b.WriteString(`"`)

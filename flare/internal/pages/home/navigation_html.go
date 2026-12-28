@@ -37,13 +37,16 @@ func navigationHref(raw string, encoded bool, requestInfo ...*fn.DynamicURL) str
 
 // navigationIcon returns markup only from the trusted bundled SVG renderer or a
 // validated and attribute-escaped image URL. Names/descriptions remain plain text.
-// FILLING 模式下无任何图标时回退为首字母圆形占位，保持书签行纵向对齐。
+// 图标名无效或条目未配置图标时统一回退为首字母圆形占位，保持书签行纵向对齐。
 func navigationIcon(name, icon, destination, mode string, private ...bool) string {
 	if fn.IsSafeImageURL(icon) {
 		return `<img referrerpolicy="no-referrer" src="` + html.EscapeString(icon) + `"/>`
 	}
 	if icon != "" {
-		return mdi.GetIconByName(icon)
+		if markup := mdi.GetIconByName(icon); markup != "" {
+			return markup
+		}
+		// 图标名拼错或库中不存在时不直接留白，落到下方的字母兜底。
 	}
 	if mode == "FILLING" {
 		if len(private) == 0 || !private[0] {
@@ -51,9 +54,10 @@ func navigationIcon(name, icon, destination, mode string, private ...bool) strin
 				return `<img referrerpolicy="no-referrer" src="` + html.EscapeString(src) + `"/>`
 			}
 		}
-		if letter := fallbackLetter(name); letter != "" {
-			return `<span class="favicon-fallback" aria-hidden="true">` + letter + `</span>`
-		}
+	}
+	// 无可用图标时统一回退首字母圆形占位，保证书签行/应用格纵向对齐不塌位。
+	if letter := fallbackLetter(name); letter != "" {
+		return `<span class="favicon-fallback" aria-hidden="true">` + letter + `</span>`
 	}
 	return ""
 }

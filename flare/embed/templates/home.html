@@ -73,7 +73,7 @@
 
       {{ if .OptionShowApps }}
       <div class="plugin-container" id="container-apps">
-        <h2><a href="{{.ApplicationsURI}}">{{ T .Locale "apps" }}</a></h2>
+        {{ if not .SubPage }}<h2><a href="{{.ApplicationsURI}}">{{ T .Locale "apps" }}</a></h2>{{ end }}
         
         <div class="apps-container clearfix">
           {{ if .ApplicationsError }}<p class="navigation-data-error" role="alert">{{.ApplicationsError}}</p>{{ else }}{{.Applications}}{{ end }}
@@ -83,7 +83,7 @@
 
       {{ if .OptionShowBookmarks }}
       <div class="plugin-container clearfix" id="container-bookmarks">
-        <h2><a href="{{.BookmarksURI}}">{{ T .Locale "bookmarks" }}</a></h2>
+        {{ if not .SubPage }}<h2><a href="{{.BookmarksURI}}">{{ T .Locale "bookmarks" }}</a></h2>{{ end }}
         <div class="bookmark-groups">{{ if .BookmarksError }}<p class="navigation-data-error" role="alert">{{.BookmarksError}}</p>{{ else }}{{.Bookmarks}}{{ end }}</div>
       </div>
       {{ end }}

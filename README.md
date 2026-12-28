@@ -7,7 +7,19 @@
 > 任何能访问端口的人都可以浏览和修改全部内容。即使启用账号密码，也请不要将实例直接暴露到
 > 公网——如需外网访问，请走 VPN / Tailscale / 内网穿透的认证网关等带访问控制的通道。
 
-![主页](docs/screenshots/home-light.png)
+![主页（浅色）](docs/screenshots/home-light.png)
+
+<details><summary>更多界面截图</summary>
+
+![主页（深色）](docs/screenshots/home-dark.png)
+
+![书签页](docs/screenshots/bookmarks.png)
+
+![应用页](docs/screenshots/applications.png)
+
+![移动端](docs/screenshots/home-mobile.png)
+
+</details>
 
 ## 原作者
 
@@ -34,25 +46,37 @@
 
 ### 界面设置页重构
 
-- 28+ 个设置项按逻辑分六组，**吸顶工具栏**：实时搜索过滤 + 分区芯片快速定位（scroll spy 高亮当前分区）
-- **吸底悬浮保存按钮**——长页面任意位置可直接保存
+- 设置拆成两页：**「界面」页开箱即用**（语言 / 标题 / 模块显隐 / 布局），**「高级」页**收容微调项（桌面列数 / 时钟细节 / 加密链接 / 图标缓存）
+- **吸顶工具栏**：实时搜索过滤 + 分区芯片快速定位（scroll spy 高亮当前分区）；**吸底悬浮保存按钮**
 - 主题色体系：预设色块 + **圆形自定义取色器**（原生无 JS 实现），明暗三档（深 / 浅 / 自动）
 
 ### 主页与编辑器
 
-- 书签 CSS multicol 瀑布流、名称 + URL 双行卡片、紧凑顶栏、桌面列数精确分栏、分类并排
+- 书签 CSS multicol 瀑布流、名称 + URL 双行卡片、紧凑顶栏、桌面列数精确分栏
+- **搜索框 = 纯本地筛选**：输入即过滤书签与应用（快捷键 `/` 或 Ctrl+F 聚焦），不跳转外部搜索引擎
+- **分类切换导航**：标签式分类切换 + 可配置**默认分类**（打开主页直接落到指定分组），点击自动锚定书签区不回头顶
+- 窄屏下分类导航变**左侧竖列 + 右侧书签列**双列布局；触屏列内滚动，桌面鼠标移入展开全列
+- 子页（书签 / 应用 / 帮助）紧凑标题条导航，帮助页不带搜索框
 - 表格编辑器（`/editor`）：添加应用/书签独立按钮、类型筛选芯片、底部状态栏，空行保存即删除
 
   ![表格编辑器](docs/screenshots/editor.png)
 - 无 scheme 的地址（如 `192.168.1.1:9000`、`nas.local`）自动补全协议——内网服务直接粘贴即可用
 
+### 统一设计令牌
+
+- 全站共享 `ui/tokens.css` 单一令牌体系（颜色 / 面板 / 圆角 / 字体栈），主页、设置、编辑器、迁移页同一份变量定义
+- 强调色自定义只需改一个变量，`color-mix` 自动派生柔和色阶
+
 ### 安全与工程
 
+- 易用性基线：全站 `:focus-visible` 焦点环、44px 触控目标、`prefers-reduced-motion` 减动效、AA 对比度强调文本色
 - 严格的 CSP（`script-src` 按哈希白名单放行）、CSRF 防护、私有条目泄露防护、安全启动自检
 - 无登录模式 + 私有条目共存时拒绝启动并输出诊断，宁可不可用也不裸奔
 - 配置写入保留未知字段——与上游双向兼容，随时可回滚
 
-![设置页](docs/screenshots/settings-appearance.png)
+![界面设置](docs/screenshots/settings-appearance.png)
+
+![高级设置](docs/screenshots/settings-advanced.png)
 
 ## 快速开始
 
