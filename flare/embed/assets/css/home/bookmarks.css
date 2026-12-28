@@ -230,10 +230,7 @@
  .mobile-bookmarks-compact #container-apps .apps-container .app-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.4; }
 }
 
-/* Compact utility buttons follow the content instead of covering links. */
+/* 底部留白防止悬浮工具按钮遮挡末尾链接。 */
 @media (max-width: 1024px) {
- .mobile-bookmarks-compact #page-home .toolbar-container { position: static; display: flex; width: auto; gap: 8px; justify-content: flex-end; margin: 16px 0; }
- .mobile-bookmarks-compact #page-home .toolbar-btn-settings,
- .mobile-bookmarks-compact #page-home .toolbar-btn-help { margin: 0; }
- .mobile-bookmarks-compact #page-home.pageview .container { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+ .mobile-bookmarks-compact #page-home.pageview .container { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
