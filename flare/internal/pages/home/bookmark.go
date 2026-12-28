@@ -168,6 +168,7 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 		growNavigationBuilder(b, boundedNavigationEstimate(estimate, 128+len(chosen.Name)))
 		renderCategoryNavigation(b, categories, selected, filter, path, options.Locale)
 		if count > 0 {
+			b.WriteString(`<div class="bookmark-groups-flow">`)
 			writeBookmarkGroupStart(b, chosen)
 			for _, index := range matches {
 				if belongs(index) {
@@ -175,6 +176,7 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 				}
 			}
 			writeBookmarkGroupEnd(b)
+			b.WriteString(`</div>`)
 		}
 		return
 	}
@@ -217,6 +219,11 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 	if mode == "tabs" {
 		renderCategoryNavigation(b, categories, selected, filter, path, options.Locale)
 	}
+	// 分组书签包进独立容器：窄屏下导航竖列与书签列并排，
+	// 容器内部仍可多列排版（瀑布流/紧凑双列），网格与 multicol 不互相打架。
+	if len(groups) > 0 {
+		b.WriteString(`<div class="bookmark-groups-flow">`)
+	}
 	for _, category := range categories {
 		if selected != "" && category.ID != selected {
 			continue
@@ -230,6 +237,9 @@ func renderBookmarkIndexGroupsRead(b *strings.Builder, categories []model.Catego
 			writeItem(index)
 		}
 		writeBookmarkGroupEnd(b)
+	}
+	if len(groups) > 0 {
+		b.WriteString(`</div>`)
 	}
 }
 
