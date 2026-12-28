@@ -79,11 +79,11 @@ func renderBookmarkSelection(filter, selected, path string, options *model.Appli
 	}
 	if len(categories) == 0 {
 		growNavigationBuilder(b, bookmarkSelectionEstimate(item, matches))
-		b.WriteString(`<div class="bookmark-group-container pull-left"><ul class="bookmark-list">`)
+		b.WriteString(`<div class="bookmark-groups-flow"><div class="bookmark-group-container pull-left"><ul class="bookmark-list">`)
 		for _, index := range matches {
 			writeItem(index)
 		}
-		b.WriteString(`</ul></div>`)
+		b.WriteString(`</ul></div></div>`)
 	} else {
 		renderBookmarkIndexGroupsRead(b, categories, item, matches, selected, filter, path, options, writeItem)
 	}

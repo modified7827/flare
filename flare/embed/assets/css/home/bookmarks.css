@@ -107,13 +107,13 @@
 
 /* Opt-in newspaper flow preserves DOM order and keeps each group together. */
 @media (min-width: 360px) and (max-width: 599px) {
- .mobile-bookmarks-compact #container-bookmarks .bookmark-groups { column-count: 2; column-gap: 16px; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-groups-flow { column-count: 2; column-gap: 16px; }
  .mobile-bookmarks-compact #container-bookmarks .bookmark-group-container { break-inside: avoid; page-break-inside: avoid; }
 }
 /* 瀑布流：CSS multicol 按列填充，不等高分组卡片紧密排列不留行高空隙。 */
 @media (min-width: 600px) {
  body { --desktop-column-width: 11.25rem; }
- #container-bookmarks .bookmark-groups { column-width: var(--desktop-column-width); column-gap: 16px; }
+ #container-bookmarks .bookmark-groups-flow { column-width: var(--desktop-column-width); column-gap: 16px; }
  #container-bookmarks .bookmark-group-container { display: block; width: 100%; min-width: 0; float: none; break-inside: avoid; margin: 0 0 16px; }
 }
 /* 分类导航：ui-chip 芯片组 */
@@ -187,7 +187,7 @@
 @media (min-width: 769px) {
  .desktop-columns-auto { --desktop-column-width: 11.25rem; }
  .desktop-columns-4, .desktop-columns-5, .desktop-columns-6, .desktop-columns-8 { --desktop-column-width: 11.25rem; }
- body[class*="desktop-columns-"]:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups { column-gap: 16px; }
+ body[class*="desktop-columns-"]:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { column-gap: 16px; }
  body[class*="desktop-columns-"] #container-apps .apps-container { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--desktop-column-width)),1fr)); gap:16px; }
  body.desktop-columns-4:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 4; }
  body.desktop-columns-5:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 5; }
@@ -204,7 +204,7 @@
 
 /* Each category uses the full width; bookmarks retain row-major DOM order. */
 @media (min-width: 600px) {
- .bookmark-layout-sections #container-bookmarks .bookmark-groups { display: block; }
+ .bookmark-layout-sections #container-bookmarks .bookmark-groups-flow { display: block; }
  .bookmark-layout-sections #container-bookmarks .bookmark-group-container { display: block; width: 100%; min-width: 0; float: none; margin-bottom: 24px; }
  .bookmark-layout-sections #container-bookmarks .bookmark-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--desktop-column-width)), 1fr)); gap: 0 16px; }
  .bookmark-layout-sections #container-bookmarks .bookmark-list > li { min-width: 0; }
