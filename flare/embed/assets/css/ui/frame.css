@@ -40,6 +40,8 @@ body {
 }
 /* 返回首页图标已充当行首视觉锚点，标题前的装饰绿点隐藏以免元素拥挤 */
 .page-status-lead .shell-page-title::before { display: none; }
+/* 面包屑行 13px 字号下 44px 返回钮比例过大，收敛为 32px 图标位 */
+.page-status-lead .back-home { width: 32px; height: 32px; margin-right: 0; }
 .page-status .status-text { margin: 0; overflow-wrap: anywhere; }
 .page-status .status-text[data-error=true] { color: var(--danger-color); }
 .shell-page-title {
