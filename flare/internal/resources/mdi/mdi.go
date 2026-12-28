@@ -51,7 +51,7 @@ func GetIconSVGByName(name string) string {
 	if icon == "" {
 		return _EMPTY_ICON
 	}
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="` + icon + `" style="fill: var(--color-primary);"></path></svg>`
+	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="` + icon + `" style="fill: var(--text-color);"></path></svg>`
 }
 
 func GetIconByName(name string) string {
@@ -63,7 +63,7 @@ func GetIconByName(name string) string {
 	if icon == "" {
 		return _EMPTY_ICON
 	}
-	// 图标始终内联并使用 var(--color-primary) 跟随文字色：
+	// 图标始终内联并使用 var(--text-color) 跟随文字色：
 	// 明暗模式自动适配，不存在调色板烧色导致的对比度冲突。
 	iconCacheMu.RLock()
 	cached, exists := iconMarkupCache[name]
@@ -71,7 +71,7 @@ func GetIconByName(name string) string {
 	if exists {
 		return cached
 	}
-	markup := `<svg viewBox="0 0 24 24"><path d="` + icon + `" style="fill: var(--color-primary);"></path></svg>`
+	markup := `<svg viewBox="0 0 24 24"><path d="` + icon + `" style="fill: var(--text-color);"></path></svg>`
 	iconCacheMu.Lock()
 	iconMarkupCache[strings.Clone(name)] = markup
 	iconCacheMu.Unlock()

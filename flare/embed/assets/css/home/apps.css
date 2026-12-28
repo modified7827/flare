@@ -22,15 +22,15 @@
 }
 
 #container-apps .apps-container .app-item:hover {
-  border-color: var(--color-accent);
+  border-color: var(--accent-color);
   background: var(--panel-hover-color);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px var(--shadow-color);
 }
 #container-apps .apps-container .app-item:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--accent-color);
   outline-offset: 1px;
-  border-color: var(--color-accent);
+  border-color: var(--accent-color);
 }
 
 #container-apps .apps-container .app-icon {
@@ -49,7 +49,7 @@
 #container-apps .apps-container .app-icon * {
   width: 26px;
   height: 26px;
-  color: var(--color-primary);
+  color: var(--text-color);
 }
 
 #container-apps .apps-container .app-icon img {
@@ -57,7 +57,7 @@
   width: 26px;
   height: 26px;
   object-fit: contain;
-  color: var(--color-primary);
+  color: var(--text-color);
 }
 #container-apps .apps-container .app-icon .favicon-fallback {
   display: flex;

@@ -57,7 +57,7 @@ func TestEditorIconHTTP(t *testing.T) {
 			require.Equal(t, "http://www.w3.org/2000/svg", svg.XMLName.Space)
 			require.NotEmpty(t, svg.Path.Data)
 			// 预览 svg 颜色不再烧入调色板：客户端以遮罩方式使用，形状与色彩无关。
-			require.Contains(t, svg.Path.Style, "fill: var(--color-primary);")
+			require.Contains(t, svg.Path.Style, "fill: var(--text-color);")
 			lowercase := request("servernetwork", "")
 			require.Equal(t, http.StatusOK, lowercase.Code)
 			require.Equal(t, first.Body.String(), lowercase.Body.String())

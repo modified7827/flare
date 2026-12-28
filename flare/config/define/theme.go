@@ -160,13 +160,13 @@ func SetAccentColor(color string) {
 
 // buildBodyStyleLocked 生成 body 内联 CSS 变量覆盖。调用方须已持有 themeMu。
 // 通过 body 内联自定义属性覆盖 :root 令牌（继承链上 body 更近），
-// 同时覆盖两套命名（--color-accent 为 base 系，--accent-color 为 ui 系）。
+// 令牌已统一到 ui 系命名（--accent-color / --accent-soft-color）。
 func buildBodyStyleLocked() template.CSS {
 	if AccentColorCurrent == "" {
 		return emptyPageBodyStyle
 	}
 	c := AccentColorCurrent
-	return template.CSS("--color-accent:" + c + ";--accent-color:" + c + ";--accent-soft-color:color-mix(in srgb, " + c + " 14%, transparent)")
+	return template.CSS("--accent-color:" + c + ";--accent-soft-color:color-mix(in srgb, " + c + " 14%, transparent)")
 }
 
 func UpdatePagePalettes() { SetTheme(data.GetThemeName()); SetThemeMode(data.GetThemeMode()); SetAccentColor(data.GetAccentColor()) }

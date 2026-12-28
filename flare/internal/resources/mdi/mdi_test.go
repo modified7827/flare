@@ -118,7 +118,7 @@ func TestGetIconByNameAlwaysInlineFollowsTextColor(t *testing.T) {
 	if !strings.HasPrefix(markup, "<svg ") || !strings.HasSuffix(markup, "</svg>") {
 		t.Fatalf("icon must be an inline SVG, got %q", markup)
 	}
-	if !strings.Contains(markup, "fill: var(--color-primary);") {
+	if !strings.Contains(markup, "fill: var(--text-color);") {
 		t.Fatalf("icon must follow the text color, got %q", markup)
 	}
 	if strings.Contains(markup, "<img") || strings.Contains(markup, "/assets/mdi/") {

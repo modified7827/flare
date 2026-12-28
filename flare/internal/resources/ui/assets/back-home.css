@@ -3,8 +3,7 @@
    模板统一使用 <a class="back-home" href="/" title="..." aria-label="..."></a>，
    房子图标由 ::before 的 mask 提供（currentColor 跟随文字/hover 色，模板零重复）。
    注意：构建压缩器会按 // 行注释删除内容，data-uri 内正斜杠必须 percent-encode。
-   变量在 ui 系（--accent-color）与 base 系（--color-accent）间存在两套约定，
-   用 fallback 链兼容。 */
+   令牌统一收敛到 ui 系命名（--accent-color 等），fallback 仅作缺省值兜底。 */
 /* 含返回图标的标题行改用 flex 布局：align-items 对齐行盒中心，
    不依赖字体基线度量，任意字号下图标与文字视觉中心偏差恒为 0 */
 h1:has(> .back-home) {
@@ -37,10 +36,10 @@ h1:has(> .back-home) {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
 }
 .back-home:hover {
-  color: var(--accent-color, var(--color-accent, #10a37f));
+  color: var(--accent-color, #10a37f);
   background: var(--accent-soft-color, transparent);
 }
 .back-home:focus-visible {
-  outline: 2px solid var(--accent-color, var(--color-accent, #10a37f));
+  outline: 2px solid var(--accent-color, #10a37f);
   outline-offset: 1px;
 }

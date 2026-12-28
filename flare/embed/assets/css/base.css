@@ -7,34 +7,23 @@
 /* 明暗基底与强调色由 ThemeMode 决定：html[data-theme] 显式指定，
    未指定时（auto 默认）跟随系统 prefers-color-scheme。 */
 body {
-  --color-background: #f5f7fa;
-  --color-primary: #1e293b;
-  --color-accent: #10a37f;
-  --accent-text-color: #0a6e55;
+  /* 共享令牌来自 ui/tokens.css（同源内联）。主页/设置页在此保留
+     玻璃质感面板覆盖：半透明 panel 是该页面的页面级主题。 */
   --panel-color: rgb(15 23 42 / 5%);
   --panel-soft-color: rgb(15 23 42 / 4%);
   --panel-hover-color: rgb(15 23 42 / 9%);
   --border-color: rgb(15 23 42 / 14%);
   --control-border-color: rgb(15 23 42 / 24%);
   --muted-text-color: rgb(30 41 59 / 58%);
-  --accent-soft-color: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --accent-soft-color: color-mix(in srgb, var(--accent-color) 14%, transparent);
   --shadow-color: rgb(15 23 42 / 8%);
-  --radius-card: 13px;
-  --radius-control: 8px;
-  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --spacing-ui: 10px;
-  background-color: var(--color-background);
+  background-color: var(--bg-color);
   transition: background-color 0.3s;
   font-family: var(--font-stack);
   font-size: 14px;
 }
 
 html[data-theme="dark"] body {
-  color-scheme: dark;
-  --color-background: #222222;
-  --color-primary: #e5e7eb;
-  --color-accent: #34d399;
-  --accent-text-color: #34d399;
   --panel-color: rgb(255 255 255 / 7%);
   --panel-soft-color: rgb(255 255 255 / 5%);
   --panel-hover-color: rgb(255 255 255 / 11%);
@@ -46,11 +35,6 @@ html[data-theme="dark"] body {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) body {
-    color-scheme: dark;
-    --color-background: #222222;
-    --color-primary: #e5e7eb;
-  --color-accent: #34d399;
-    --accent-text-color: #34d399;
     --panel-color: rgb(255 255 255 / 7%);
     --panel-soft-color: rgb(255 255 255 / 5%);
     --panel-hover-color: rgb(255 255 255 / 11%);
@@ -70,7 +54,7 @@ div,
 p,
 a,
 span {
-  color: var(--color-primary);
+  color: var(--text-color);
 }
 
 a {
@@ -199,11 +183,6 @@ h2 a {
   }
   #page-home .footer-container { overflow-wrap: anywhere; }
   #page-home h1 { font-size: clamp(1.75rem, 8vw, 3rem); overflow-wrap: anywhere; }
-}
-
-/* Reduce Motion：关闭位移/渐显过渡，保留颜色即时切换。 */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
 /* 子页标题条：导航行式紧凑布局，不走全局 h1 4em 巨字。 */

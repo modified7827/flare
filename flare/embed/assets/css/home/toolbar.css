@@ -24,7 +24,7 @@
 }
 
 #btn-open-settings svg {
-  color: var(--color-primary);
+  color: var(--text-color);
   width: 90%;
   margin-top: 2px;
 }
@@ -42,7 +42,7 @@
 }
 
 #btn-open-help svg {
-  color: var(--color-primary);
+  color: var(--text-color);
   width: 90%;
   margin-top: 2px;
 }
@@ -60,7 +60,7 @@
 }
 
 #btn-open-editor svg {
-  color: var(--color-primary);
+  color: var(--text-color);
   width: 90%;
   margin-top: 2px;
 }
@@ -71,7 +71,7 @@
 .toolbar-btn-bg{
   width: 36px;
   height: 36px;
-  background-color: var(--color-accent);
+  background-color: var(--accent-color);
   border-radius: 50%;
   display: block;
   -webkit-justify-content: center;
@@ -90,7 +90,7 @@
   opacity: 1;
   transform: scale(1.06);
 }
-.toolbar-btn-bg a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 50%; }
+.toolbar-btn-bg a:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; border-radius: 50%; }
 .toolbar-btn-settings{
   margin: 0 0 10px 0;
 }

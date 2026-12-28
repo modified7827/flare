@@ -11,6 +11,7 @@
   --text-color: #1e293b;
   --muted-text-color: #64748b;
   --accent-color: #10a37f;
+  --accent-text-color: #0a6e55;
   --accent-soft-color: rgb(16 163 127 / 10%);
   --danger-color: #d03050;
   --danger-border-color: rgb(208 48 80 / 45%);
@@ -23,6 +24,7 @@
   --radius-card: 13px;
   --radius-control: 8px;
   --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --spacing-ui: 10px;
 }
 /* 显式深色：data-theme="dark" 或 html.dark */
 html[data-theme="dark"],
@@ -37,6 +39,7 @@ html.dark {
   --text-color: #e5e7eb;
   --muted-text-color: #94a3b8;
   --accent-color: #34d399;
+  --accent-text-color: #34d399;
   --accent-soft-color: rgb(52 211 153 / 14%);
   --danger-color: #f0607e;
   --danger-border-color: rgb(240 96 126 / 45%);
@@ -70,4 +73,9 @@ html.dark {
     --scrollbar-thumb-bg: #454545;
     --scrollbar-thumb-hover-bg: #5d5d5d;
   }
+}
+
+/* Reduce Motion：关闭位移/渐显过渡，保留颜色即时切换。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

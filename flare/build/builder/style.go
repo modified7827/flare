@@ -14,6 +14,8 @@ import (
 // styleCSSPaths 全量内联样式清单，生产构建与测试夹具共用同一份——
 // 历史上测试曾维护独立副本，ui/ 系列新增后漏同步导致构建 panic。
 var styleCSSPaths = []string{
+	// 共享 UI 令牌库（canonical，编辑器/迁移页也复用同一份）
+	"embed/assets/css/ui/tokens.css",
 	"embed/assets/css/base.css",
 	"embed/assets/css/ui/back-home.css",
 	// home

@@ -182,10 +182,10 @@ func TestNewRouter_MDIIcons(t *testing.T) {
 	require.Equal(t, http.StatusOK, home.Code)
 	body := home.Body.String()
 	assert.NotContains(t, body, "/assets/mdi/", "icons must not reference generated files")
-	assert.Contains(t, body, "fill: var(--color-primary);", "icons must follow the text color")
+	assert.Contains(t, body, "fill: var(--text-color);", "icons must follow the text color")
 
 	// 提取 fixture 图标的 path 数据，验证内联 svg 真实存在于主页
-	marker := `style="fill: var(--color-primary);"`
+	marker := `style="fill: var(--text-color);"`
 	require.Contains(t, body, marker)
 
 	// 切换主题后主页图标保持不变（颜色由 CSS 变量驱动，与调色板无关）
@@ -198,7 +198,7 @@ func TestNewRouter_MDIIcons(t *testing.T) {
 	handler.ServeHTTP(themed, httptest.NewRequest(http.MethodGet, "/", nil))
 	require.Equal(t, http.StatusOK, themed.Code)
 	assert.NotContains(t, themed.Body.String(), "/assets/mdi/")
-	assert.Contains(t, themed.Body.String(), "fill: var(--color-primary);")
+	assert.Contains(t, themed.Body.String(), "fill: var(--text-color);")
 
 	// minimum-request 模式行为一致
 	flags := define.AppFlags
@@ -209,7 +209,7 @@ func TestNewRouter_MDIIcons(t *testing.T) {
 	inlineHandler.ServeHTTP(inline, httptest.NewRequest(http.MethodGet, "/", nil))
 	require.Equal(t, http.StatusOK, inline.Code)
 	assert.NotContains(t, inline.Body.String(), "/assets/mdi/")
-	assert.Contains(t, inline.Body.String(), "fill: var(--color-primary);")
+	assert.Contains(t, inline.Body.String(), "fill: var(--text-color);")
 }
 
 // TestNewRouter_MissingMDIIsNotCached checks the resource middleware together
