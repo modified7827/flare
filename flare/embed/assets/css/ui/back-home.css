@@ -19,8 +19,8 @@ h1:has(> .back-home) {
   justify-content: center;
   /* 尺寸随标题字号比例缩放（em 继承自 h1），clamp 保底小标题场景：
      巨字标题（主页子页 4em≈56px）图标约 37px，小标题（设置 30px）取 26px 下限 */
-  width: clamp(26px, 0.66em, 44px);
-  height: clamp(26px, 0.66em, 44px);
+  width: max(44px, 0.66em);
+  height: max(44px, 0.66em);
   margin-right: clamp(8px, 0.2em, 14px);
   border-radius: var(--radius-control, 8px);
   color: var(--muted-text-color, #64748b);

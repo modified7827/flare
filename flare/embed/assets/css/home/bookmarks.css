@@ -12,7 +12,7 @@
 }
 
 #container-bookmarks .bookmark-group-container h3.bookmark-group-title {
-  color: var(--color-accent);
+  color: var(--accent-text-color);
   margin-bottom: 8px;
   font-size: 15px;
   font-weight: 650;
@@ -37,12 +37,16 @@
   padding: 6px 8px;
   margin: 0 -8px;
   border-radius: var(--radius-control);
-  transition: background 0.15s, padding 0.15s;
+  transition: background 0.15s;
 }
 
 #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark:hover {
   background: var(--panel-hover-color);
-  padding-left: 14px;
+}
+#container-bookmarks .bookmark-group-container .bookmark-list a.bookmark:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  background: var(--panel-hover-color);
 }
 
 #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark img {
@@ -101,8 +105,7 @@
 @media (max-width: 768px) {
   #container-bookmarks .bookmark-group-container h3,
   #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark { white-space: normal; overflow-wrap: anywhere; }
-  #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark { min-height: 40px; padding: 8px; line-height: 1.6; }
-  #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark:hover { padding-left: 8px; }
+  #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark { min-height: 44px; padding: 8px; line-height: 1.6; }
 }
 
 /* Opt-in newspaper flow preserves DOM order and keeps each group together. */
@@ -130,11 +133,11 @@
   color:var(--color-primary);
   transition: border-color .15s, color .15s, background .15s;
 }
-.bookmark-category-nav a:hover { border-color:var(--color-accent); color:var(--color-accent); }
+.bookmark-category-nav a:hover { border-color:var(--color-accent); color:var(--accent-text-color); }
 .bookmark-category-nav a[aria-current="page"] {
   border-color:var(--color-accent);
   background:var(--accent-soft-color);
-  color:var(--color-accent);
+  color:var(--accent-text-color);
   font-weight:600;
 }
 .bookmark-category-nav a:focus-visible { outline:2px solid var(--color-accent); outline-offset:2px; }
@@ -162,6 +165,8 @@
     overscroll-behavior: contain;
     scrollbar-width: thin;
     transition: max-height .2s ease;
+    /* 底部渐隐提示列内还有内容（截断时自然形成视觉线索）。 */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   }
   .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar { width: 4px; }
   .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar-thumb { background: var(--control-border-color); border-radius: 2px; }
@@ -169,6 +174,7 @@
     justify-content: flex-start;
     white-space: normal;
     overflow-wrap: anywhere;
+    min-height: 44px;
   }
   .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-groups-flow { flex: 1; min-width: 0; }
 }

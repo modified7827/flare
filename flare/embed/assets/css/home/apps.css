@@ -27,6 +27,11 @@
   transform: translateY(-1px);
   box-shadow: 0 6px 16px var(--shadow-color);
 }
+#container-apps .apps-container .app-item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
 
 #container-apps .apps-container .app-icon {
   width: 36px;

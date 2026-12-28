@@ -23,7 +23,7 @@
 </head>
 <body style="{{.PageAppearance}}" class="{{.BodyClassName}}">
   <div class="pageview" id="page-home">
-    <div class="container no-select">
+    <main class="container">
 
       {{ if .ShowSearchComponent }}
       <div class="module-container" id="search-container">
@@ -92,8 +92,7 @@
         {{ if .OptionHideSettingsButton }}
         {{ else }}
         <div class="toolbar-btn-bg toolbar-btn-settings">
-          <a href="{{.SettingsURI}}" id="btn-open-settings" alt="Settings">
-            <span>{{ T .Locale "open_settings" }}</span>
+          <a href="{{.SettingsURI}}" id="btn-open-settings" aria-label="{{ T .Locale "open_settings" }}">
             <svg viewBox="0 0 24 24" width="24">
               <path
                 transform="translate(0.15,0.15)"
@@ -106,8 +105,7 @@
         {{ if .OptionHideHelpButton }}
         {{ else }}
         <div class="toolbar-btn-bg toolbar-btn-help">
-          <a href="/help" id="btn-open-help" alt="Help">
-            <span>{{ T .Locale "toolbar_help" }}</span>
+          <a href="/help" id="btn-open-help" aria-label="{{ T .Locale "toolbar_help" }}">
             <svg viewBox="0 0 24 24" width="24">
               <path
                 transform="translate(0.2,-0.1)"
@@ -119,8 +117,7 @@
         {{ end }}
         {{ if and .EditorEnabled (not .OptionHideSettingsButton) }}
         <div class="toolbar-btn-bg toolbar-btn-edit">
-          <a href="/editor" id="btn-open-editor" alt="Edit bookmarks">
-            <span>{{ T .Locale "toolbar_edit" }}</span>
+          <a href="/editor" id="btn-open-editor" aria-label="{{ T .Locale "toolbar_edit" }}">
             <svg viewBox="0 0 24 24" width="24">
               <path
                 transform="translate(0.8,-0.5)"
@@ -137,7 +134,7 @@
         {{.OptionFooter}}
       </div>
 
-    </div>
+    </main>
   </div>
 
   {{ if .ClockEnhance }}<script>{{ template "clock-script" }}</script>{{ end }}

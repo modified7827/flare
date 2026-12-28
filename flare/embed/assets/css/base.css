@@ -10,6 +10,7 @@ body {
   --color-background: #f5f7fa;
   --color-primary: #1e293b;
   --color-accent: #10a37f;
+  --accent-text-color: #0a6e55;
   --panel-color: rgb(15 23 42 / 5%);
   --panel-soft-color: rgb(15 23 42 / 4%);
   --panel-hover-color: rgb(15 23 42 / 9%);
@@ -33,6 +34,7 @@ html[data-theme="dark"] body {
   --color-background: #222222;
   --color-primary: #e5e7eb;
   --color-accent: #34d399;
+  --accent-text-color: #34d399;
   --panel-color: rgb(255 255 255 / 7%);
   --panel-soft-color: rgb(255 255 255 / 5%);
   --panel-hover-color: rgb(255 255 255 / 11%);
@@ -48,6 +50,7 @@ html[data-theme="dark"] body {
     --color-background: #222222;
     --color-primary: #e5e7eb;
   --color-accent: #34d399;
+    --accent-text-color: #34d399;
     --panel-color: rgb(255 255 255 / 7%);
     --panel-soft-color: rgb(255 255 255 / 5%);
     --panel-hover-color: rgb(255 255 255 / 11%);
@@ -196,4 +199,9 @@ h2 a {
   }
   #page-home .footer-container { overflow-wrap: anywhere; }
   #page-home h1 { font-size: clamp(1.75rem, 8vw, 3rem); overflow-wrap: anywhere; }
+}
+
+/* Reduce Motion：关闭位移/渐显过渡，保留颜色即时切换。 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
