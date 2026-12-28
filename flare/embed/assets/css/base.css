@@ -205,3 +205,13 @@ h2 a {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* 子页标题条：导航行式紧凑布局，不走全局 h1 4em 巨字。 */
+.sub-page-header h1 {
+  font-size: clamp(1.375rem, 4vw, 2rem);
+  font-weight: 700;
+  margin: 4px 0 2px;
+  line-height: 1.25;
+}
+/* 子页隐藏问候语：页面身份由标题条承担，时钟/天气保留。 */
+.sub-page-header ~ #hero-container #plugin-greetings { display: none; }
