@@ -33,15 +33,17 @@ jobs:
           go-version-file: flare/go.mod
           cache-dependency-path: flare/go.sum
 
-      - name: Embed assets and build binary
+      - name: Embed assets
+        run: go run build/build.go
+        working-directory: flare
+
+      - name: Build binary
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           GOARM: ${{ matrix.goarm }}
           SUFFIX: ${{ matrix.suffix }}
-        run: |
-          go run build/build.go
-          CGO_ENABLED=0 go build -trimpath -ldflags "-w -s" -o "dist/flare-${SUFFIX}" .
+        run: CGO_ENABLED=0 go build -trimpath -ldflags "-w -s" -o "dist/flare-${SUFFIX}" .
         working-directory: flare
 
       - uses: actions/upload-artifact@v6
