@@ -155,14 +155,32 @@
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
+    /* 分类多了：默认收成矮的可滚区，桌面悬停/聚焦展开到视口高，触屏直接视口高列内滚动。 */
+    max-height: min(46dvh, 340px);
     overflow-x: visible;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transition: max-height .2s ease;
   }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar { width: 4px; }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar-thumb { background: var(--control-border-color); border-radius: 2px; }
   .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav a {
     justify-content: flex-start;
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-groups-flow { flex: 1; min-width: 0; }
+}
+/* 桌面悬停或键盘聚焦时展开整列；触屏无 hover，直接给足高度列内滚动。 */
+@media (max-width: 768px) and (hover: hover) {
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav:hover,
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav:focus-within {
+    max-height: calc(100dvh - 40px);
+  }
+}
+@media (max-width: 768px) and (hover: none) {
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav { max-height: calc(100dvh - 40px); }
 }
 /* 桌面列数是上限且保留最小可读列宽。column-width 不接受百分比，书签用 columns 简写；
    应用网格的百分比相对网格容器计算。 */
