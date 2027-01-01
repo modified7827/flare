@@ -1,0 +1,39 @@
+version: 2
+
+project_name: flare
+
+# 仓库自带的 dist/ 是被 git 跟踪的部署层（Dockerfile/install.sh），
+# goreleaser 默认把工作目录也命名为 dist 并在 --clean 时清空，会误删——换目录。
+dist: goreleaser-out
+
+before:
+  hooks:
+    - go run build/build.go
+
+builds:
+  - <<: &build_defaults
+      env:
+        - CGO_ENABLED=0
+      ldflags:
+        - -w -s -X "github.com/modified7827/flare/third_party/versionkit.Version={{ .Version }}" -X "github.com/modified7827/flare/third_party/versionkit.Commit={{ .Commit }}" -X "github.com/modified7827/flare/third_party/versionkit.BuildDate={{ .Date }}"
+    id: macos
+    goos: [ darwin ]
+    goarch: [ amd64, arm64 ]
+
+  - <<: *build_defaults
+    id: linux
+    goos: [ linux ]
+    goarch: [ "386", arm, amd64, arm64 ]
+    goarm:
+      - "7"
+      - "6"
+
+archives:
+  - formats: [ binary ]
+    name_template: "{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+
+release:
+  name_template: "Flare {{ .Tag }}"
+
+changelog:
+  use: git

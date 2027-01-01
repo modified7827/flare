@@ -1,0 +1,53 @@
+/* ═══ 表格编辑页专属样式（控件/框架规格由 /assets/ui 样式库提供） ═══ */
+:focus-visible{outline:2px solid var(--accent-color);outline-offset:2px}
+/* 工具行：表格页特有的搜索输入区与类型筛选芯片 */
+.search-wrap{display:flex;align-items:center}
+#search{width:min(100%,240px)}
+.filter-chips{display:flex;gap:6px;align-items:center}
+/* 底部状态栏：行数统计 + 操作提示 + 保存状态 */
+.status-bar{flex:none;display:flex;align-items:center;gap:16px;padding:8px 16px;border-top:1px solid var(--border-color);background:var(--panel-color);font-size:12px;color:var(--muted-text-color)}
+.status-bar .spacer{flex:1}
+.status-bar .status-hint{color:var(--muted-text-color)}
+.status-bar .status-text{margin:0;overflow-wrap:anywhere}
+.status-bar .status-text[data-error=true]{color:var(--danger-color)}
+/* 内容滚动区：内部即 Handsontable 容器，保持浅色卡片承载表格 */
+.page-scroller{padding:0}
+#container-bookmarks{margin:0}
+.handsontable{font-size:14px;font-family:var(--font-stack)}
+/* 分类管理弹窗：列表行样式 */
+#category-list .category{padding:10px 0;border-bottom:1px solid var(--border-color)}
+#category-list .category-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#category-list .category-top input[type=text],#category-list .category-top input:not([type]){flex:1 1 200px}
+#category-list .category-top input[aria-invalid=true]{border-color:var(--danger-color);outline:2px solid var(--danger-color)}
+#category-list .category-top label{display:flex;align-items:center;gap:6px;color:var(--text-color)}
+#category-list .category-top input[type=checkbox]{width:18px;height:18px}
+#category-list .category-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#category-list .category-tools>span{margin-right:auto;color:var(--muted-text-color);font-size:13px}
+#category-list .field-error{margin:6px 0 0}
+#category-list .migration{margin-top:10px;padding:10px;border:1px solid var(--warn-color);border-radius:var(--radius-control);background:var(--warn-bg)}
+#category-list .migration p{margin:0 0 8px;color:var(--warn-color)}
+#category-list .migration select{min-height:36px;padding:6px 10px;border:1px solid var(--control-border-color);border-radius:var(--radius-control);background:var(--panel-color);color:var(--text-color);font:inherit;max-width:100%}
+#category-add-form{margin-top:14px}
+#category-add-form>label{display:block;margin-bottom:6px}
+#category-add-form .inline-form{display:flex;gap:8px}
+#category-add-form .inline-form input{flex:1 1 auto}
+#category-list .migration .dialog-actions{margin-top:8px}
+/* 图标预览：内置图标为 SVG 遮罩（icons.js 写入 --editor-icon-url 后显示），URL 图标用普通图片 */
+:root{--accent:var(--accent-color)}
+.editor-builtin-icon{visibility:hidden;display:inline-block;vertical-align:middle;background-color:var(--text-color);-webkit-mask-image:var(--editor-icon-url);mask-image:var(--editor-icon-url);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;mask-mode:alpha}
+.editor-builtin-icon[data-loaded=true]{visibility:visible}
+.icon-cell-preview .editor-builtin-icon{width:16px;height:16px;margin-right:6px}
+.icon-cell-image{width:16px;height:16px;margin-right:6px;vertical-align:middle;object-fit:contain}
+#icon-picker .editor-builtin-icon{width:28px;height:28px}
+@media(max-width:640px){
+ .toolbar-row{align-items:stretch}
+ .toolbar-row .ui-btn{flex:1 1 auto}
+ /* 右键菜单已有删除、Enter/双击可编辑，窄屏隐藏冗余按钮 */
+ #edit-bookmark,#delete-bookmark{display:none}
+ /* 类型芯片与筛选框合并到同一行 */
+ .toolbar-row .spacer{display:none}
+ .toolbar-row .filter-chips{flex:1 1 auto}
+ .toolbar-row .search-wrap{flex:1 1 160px;min-width:140px}
+ .toolbar-row .search-wrap #search{width:100%}
+ .status-bar .status-hint{display:none}
+}

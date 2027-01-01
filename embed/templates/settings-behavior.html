@@ -1,0 +1,74 @@
+{{ define "settings-behavior.html" }}
+<div class="settings-behavior">
+    <form method="POST" action="{{ .SettingPages.SettingsBehavior.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+        <section class="ui-section">
+        <h2>{{ T .Locale "section_links" }}</h2>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-app-open-mode">{{ T .Locale "app_open_mode" }}</span>
+            <select class="ui-input" id="settings-app-open-mode" name="app-open-mode" aria-labelledby="lbl-app-open-mode">
+                <option value="current"{{ if eq .OptionAppOpenMode "current" }} selected{{ end }}>{{ T .Locale "open_mode_current" }}</option>
+                <option value="new"{{ if eq .OptionAppOpenMode "new" }} selected{{ end }}>{{ T .Locale "open_mode_new" }}</option>
+            </select>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-bookmark-open-mode">{{ T .Locale "bookmark_open_mode" }}</span>
+            <select class="ui-input" id="settings-bookmark-open-mode" name="bookmark-open-mode" aria-labelledby="lbl-bookmark-open-mode">
+                <option value="current"{{ if eq .OptionBookmarkOpenMode "current" }} selected{{ end }}>{{ T .Locale "open_mode_current" }}</option>
+                <option value="new"{{ if eq .OptionBookmarkOpenMode "new" }} selected{{ end }}>{{ T .Locale "open_mode_new" }}</option>
+            </select>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-middle-click-mode">{{ T .Locale "middle_click_mode" }}</span>
+            <select class="ui-input" id="settings-middle-click-mode" name="middle-click-mode" aria-labelledby="lbl-middle-click-mode">
+                <option value="background"{{ if eq .OptionMiddleClickMode "background" }} selected{{ end }}>{{ T .Locale "middle_click_background" }}</option>
+                <option value="new"{{ if eq .OptionMiddleClickMode "new" }} selected{{ end }}>{{ T .Locale "middle_click_new" }}</option>
+                <option value="current"{{ if eq .OptionMiddleClickMode "current" }} selected{{ end }}>{{ T .Locale "middle_click_current" }}</option>
+            </select>
+        </div>
+        <p class="ui-field-help">{{ T .Locale "middle_click_help" }}</p>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-dialog-layout">{{ T .Locale "dialog_layout" }}</span>
+            <select class="ui-input" id="settings-dialog-layout" name="dialog-layout" aria-labelledby="lbl-dialog-layout">
+                <option value="win"{{ if eq .OptionDialogLayout "win" }} selected{{ end }}>{{ T .Locale "dialog_layout_win" }}</option>
+                <option value="mac"{{ if eq .OptionDialogLayout "mac" }} selected{{ end }}>{{ T .Locale "dialog_layout_mac" }}</option>
+            </select>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-nav-hover-menu">{{ T .Locale "nav_hover_menu" }}</span>
+            <input type="hidden" name="nav-hover-menu" value="0">
+
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="nav-hover-menu" value="1" id="settings-nav-hover-menu"{{ if .OptionNavHoverMenu }} checked{{ end }} aria-labelledby="lbl-nav-hover-menu"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <p class="ui-field-help">{{ T .Locale "nav_hover_menu_help" }}</p>
+        </section>
+
+        <section class="ui-section">
+        <h2>{{ T .Locale "section_elements" }}</h2>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="show-search-label">{{ T .Locale "show_search_toolbar" }}</span>
+            <input type="hidden" name="show-search-component" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="show-search-component" value="1" id="settings-show-search"{{ if .ShowSearchComponent }} checked{{ end }} aria-labelledby="show-search-label"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="search-autofocus-label">{{ T .Locale "search_auto_focus" }}</span>
+            <input type="hidden" name="search-auto-focus" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="search-auto-focus" value="1" id="settings-search-autofocus"{{ if .OptionSearchAutoFocus }} checked{{ end }} aria-labelledby="search-autofocus-label"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-hide-settings-button">{{ T .Locale "hide_settings_button" }}</span>
+            <input type="hidden" name="hide-settings-button" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="hide-settings-button" value="1" id="settings-hide-settings-button"{{ if .OptionHideSettingsButton }} checked{{ end }} aria-labelledby="lbl-hide-settings-button"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-hide-help-button">{{ T .Locale "hide_help_button" }}</span>
+            <input type="hidden" name="hide-help-button" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="hide-help-button" value="1" id="settings-hide-help-button"{{ if .OptionHideHelpButton }} checked{{ end }} aria-labelledby="lbl-hide-help-button"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        </section>
+
+        <div class="ui-actionbar">
+            <button class="ui-btn primary big" type="submit">{{ T .Locale "save_changes" }}</button>
+        </div>
+    </form>
+</div>
+{{ end }}

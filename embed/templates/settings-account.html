@@ -1,0 +1,90 @@
+{{ define "settings-account.html" }}
+<div class="settings-account">
+
+    {{ if .AccountNotice }}<p class="ui-tipbar" role="status">{{ .AccountNotice }}</p>{{ end }}
+
+    <section class="ui-section">
+    <h2>{{ T .Locale "section_account_info" }}</h2>
+    <div class="ui-field">
+        <span class="ui-field-label">{{ T .Locale "account_username" }}</span>
+        <input type="text" class="ui-input" readonly value="{{ if .AccountUsername }}{{ .AccountUsername }}{{ else }}{{ T .Locale "account_none" }}{{ end }}">
+        <p class="ui-field-help">{{ T .Locale "account_mode" }}: {{ if .AccountMode }}{{ .AccountMode }}{{ else }}{{ T .Locale "account_none" }}{{ end }}</p>
+    </div>
+    {{ if and .UserIsLogin (not .DisableLoginMode) }}
+    <form method="POST" action="{{ .LogoutURI }}">
+        <div class="ui-field">
+            <p class="ui-field-help">{{ T .Locale "login_time" }} {{ .LoginDate }}</p>
+            <button class="ui-btn" type="submit">{{ T .Locale "logout" }}</button>
+        </div>
+    </form>
+    {{ end }}
+    </section>
+
+    <form method="POST" action="{{ .SettingPages.Account.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+    <section class="ui-section">
+    <h2>{{ T .Locale "section_access_policy" }}</h2>
+
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-disable-login">{{ T .Locale "disable_login" }}</span>
+            {{ if not .DisableLoginManaged }}<input type="hidden" name="disable-login" value="0">{{ end }}
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="disable-login" value="1" id="disable-login"{{ if .DisableLogin }} checked{{ end }}{{ if .DisableLoginManaged }} disabled{{ end }} aria-labelledby="lbl-disable-login"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+            <p class="ui-field-help">{{ T .Locale "disable_login_help" }}{{ if .DisableLoginManaged }} {{ T .Locale "env_managed" }}{{ end }}</p>
+        </div>
+
+        <div class="ui-field">
+            <label class="ui-field-label" for="visibility">{{ T .Locale "visibility" }}</label>
+            <select class="ui-input" id="visibility" name="visibility" {{ if .VisibilityManaged }}disabled{{ end }}>
+                <option value="DEFAULT" {{if eq .Visibility "DEFAULT"}}selected{{end}}>{{ T .Locale "visibility_default" }}</option>
+                <option value="PRIVATE" {{if eq .Visibility "PRIVATE"}}selected{{end}}>{{ T .Locale "visibility_private" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "visibility_help" }}{{ if .VisibilityManaged }} {{ T .Locale "env_managed" }}{{ end }}</p>
+        </div>
+
+        <div class="ui-field">
+            <label class="ui-field-label" for="idle-minutes">{{ T .Locale "session_idle_minutes" }}</label>
+            <input type="number" class="ui-input" id="idle-minutes" name="idle-minutes" min="1" max="43200" value="{{ .IdleMinutes }}" {{ if .IdleManaged }}disabled{{ end }}>
+            <p class="ui-field-help">{{ T .Locale "session_idle_help" }}{{ if .IdleManaged }} {{ T .Locale "env_managed" }}{{ end }}</p>
+        </div>
+
+        <div class="ui-field">
+            <label class="ui-field-label" for="absolute-hours">{{ T .Locale "session_absolute_hours" }}</label>
+            <input type="number" class="ui-input" id="absolute-hours" name="absolute-hours" min="1" max="8760" value="{{ .AbsoluteHours }}" {{ if .AbsoluteManaged }}disabled{{ end }}>
+            <p class="ui-field-help">{{ T .Locale "session_absolute_help" }}{{ if .AbsoluteManaged }} {{ T .Locale "env_managed" }}{{ end }}</p>
+        </div>
+    </section>
+
+    <section class="ui-section">
+    <h2>{{ T .Locale "section_security" }}</h2>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-enable-encrypted-link">{{ T .Locale "show_encrypted_link" }}</span>
+            <input type="hidden" name="enable-encrypted-link" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="enable-encrypted-link" value="1" id="settings-enable-encrypted-link"{{ if .OptionEnableEncryptedLink }} checked{{ end }} aria-labelledby="lbl-enable-encrypted-link"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+    </section>
+
+    {{ if and (ne .AccountMode "local") (ne .AccountMode "deployment") }}
+    <section class="ui-section">
+    <h2>{{ T .Locale "creds_new_admin" }}</h2>
+        <p class="ui-field-help">{{ T .Locale "creds_help" }}</p>
+        <div class="ui-field">
+            <label class="ui-field-label" for="new-username">{{ T .Locale "creds_username" }}</label>
+            <input type="text" class="ui-input" id="new-username" name="new-username" autocomplete="off">
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="new-password">{{ T .Locale "creds_password" }}</label>
+            <input type="password" class="ui-input" id="new-password" name="new-password" autocomplete="new-password">
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="new-password-confirm">{{ T .Locale "creds_password_confirm" }}</label>
+            <input type="password" class="ui-input" id="new-password-confirm" name="new-password-confirm" autocomplete="new-password">
+        </div>
+    </section>
+    {{ end }}
+
+        <p class="ui-field-help">{{ T .Locale "account_save_note" }}</p>
+        <div class="ui-actionbar">
+            <button type="submit" class="ui-btn primary big">{{ T .Locale "save_changes" }}</button>
+        </div>
+    </form>
+</div>
+{{ end }}

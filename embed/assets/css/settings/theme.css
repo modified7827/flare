@@ -1,0 +1,66 @@
+/* 主题页：主题模式用 controls.css 的 ui-chip；本文件只留强调色选择器私有样式。 */
+.theme-mode-group { margin: 0 0 20px; }
+.theme-mode-label { color: var(--text-color); font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.theme-mode-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme-mode-options .ui-chip { font-size: 13px; min-height: 36px; padding: 6px 18px; }
+
+/* 强调色选择器：圆形色块预设 + 自定义取色 */
+.accent-group { margin-top: 28px; }
+.accent-hint { color: var(--muted-text-color); font-size: 13px; margin: -4px 0 12px; }
+/* 预设色块与自定义取色同一行：间距一致、垂直居中，窄屏自然换行 */
+.accent-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.accent-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  background: var(--swatch, transparent);
+  cursor: pointer;
+  padding: 0;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.accent-swatch:hover { transform: scale(1.08); border-color: var(--accent-color); }
+.accent-swatch.active { border-color: transparent; box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 5px var(--accent-color); }
+/* 自定义颜色：与预设一致的 40px 圆形取色器 + 居中笔图标（示意可编辑），应用按钮同行。
+   圆形通过对原生 input[type=color] 去边框圆角 + 厂商 swatch 伪元素实现，
+   选色后圆圈原生更新，无需 JS；笔图标浮层 pointer-events:none，点击直达 input。 */
+.accent-custom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.accent-custom-circle {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.accent-custom-circle:hover { transform: scale(1.08); }
+.accent-custom-circle.active { box-shadow: 0 0 0 2px var(--bg-color), 0 0 0 5px var(--accent-color); }
+.accent-custom-circle input[type="color"] {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.accent-custom-circle input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.accent-custom-circle input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+.accent-custom-circle input[type="color"]::-moz-color-swatch { border: none; border-radius: 50%; }
+/* 笔图标：白色 mask + 深色投影，任意底色上均可辨识；不拦截点击。
+   注意：构建压缩器按 // 行注释删除内容，data-uri 内正斜杠必须 percent-encode */
+.accent-custom-pen {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  background: #fff;
+  filter: drop-shadow(0 0 1.5px rgba(0,0,0,.85));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.13,5.12L18.88,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.13,5.12L18.88,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}

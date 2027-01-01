@@ -1,0 +1,6 @@
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# 内联进 HTML 并 CSP 哈希的 JS 必须 LF：浏览器按 HTML 解析器归一化后的
+# LF 字节验哈希，CRLF 源文件会导致脚本被 CSP 阻止。
+*.js text eol=lf

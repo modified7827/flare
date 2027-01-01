@@ -1,0 +1,261 @@
+/* 管理员导航增强：拖拽排序指示、条目操作按钮与菜单 */
+
+li[data-nav-url], .app-container[data-nav-url] {
+    position: relative;
+}
+
+li[data-nav-url][draggable="true"], .app-container[data-nav-url][draggable="true"] {
+    cursor: grab;
+}
+
+.nav-dragging {
+    opacity: 0.45;
+    outline: 2px dashed var(--accent-color);
+    outline-offset: -2px;
+}
+
+.nav-item-more {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: 4px;
+    z-index: 5;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--surface-color);
+    box-shadow: 0 2px 8px var(--shadow-color);
+    color: var(--muted-text-color);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* 竖三点几何绘制：居中圆点加上下阴影点，摆脱字体基线偏移。 */
+.nav-item-more::before {
+    content: '';
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 5px 0 currentColor, 0 -5px 0 currentColor;
+}
+
+.app-container[data-nav-url] > .nav-item-more { right: 12px; }
+
+li[data-nav-url]:hover > .nav-item-more,
+.app-container[data-nav-url]:hover > .nav-item-more,
+.nav-item-more:focus-visible {
+    opacity: 1;
+}
+
+.nav-item-more:hover {
+    color: var(--text-color);
+    background: var(--surface-hover);
+}
+
+.nav-item-menu {
+    position: fixed;
+    z-index: 1000;
+    min-width: 140px;
+    background: var(--surface-color);
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-control);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.24), 0 2px 8px var(--shadow-color);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.nav-item-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 13px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.nav-item-menu button:hover {
+    background: var(--surface-hover);
+}
+
+/* 分组标题拖拽与组内快速创建 */
+.nav-group-title-draggable {
+    cursor: grab;
+    position: relative;
+}
+
+.nav-group-add {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    z-index: 5;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--surface-color);
+    box-shadow: 0 2px 8px var(--shadow-color);
+    color: var(--muted-text-color);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* 加号几何绘制：同格两根 10x1.5 横竖条，不使用文本字形。 */
+.nav-group-add::before,
+.nav-group-add::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 10px;
+    height: 1.5px;
+    background: currentColor;
+}
+
+.nav-group-add::after {
+    transform: rotate(90deg);
+}
+
+.bookmark-group-container:hover .nav-group-add,
+.nav-group-add:focus-visible {
+    opacity: 1;
+}
+
+.nav-group-add:hover {
+    color: var(--text-color);
+    background: var(--surface-hover);
+}
+
+/* ---------- 页面内模态框（替代浏览器 prompt/confirm）与提示条 ---------- */
+.nav-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.nav-modal {
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-card);
+    box-shadow: 0 18px 48px var(--shadow-color);
+    padding: 20px;
+    width: 100%;
+    max-width: 460px;
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    color: var(--text-color);
+    font: inherit;
+}
+
+.nav-modal h3 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 650;
+}
+
+.nav-modal-msg {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--muted-text-color);
+    word-break: break-all;
+    white-space: pre-wrap;
+}
+
+.nav-modal-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-modal-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.nav-modal input {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 编辑模态框：标签+控件纵排，窄屏（390）单列不溢出 */
+.nav-edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-edit-label {
+    font-size: 12px;
+    color: var(--muted-text-color);
+}
+
+.nav-edit-field .ui-input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.nav-edit-in-editor {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted-text-color);
+}
+
+.nav-edit-in-editor:hover {
+    color: var(--accent-color);
+}
+
+.nav-modal-error {
+    margin: 8px 0 0;
+    min-height: 1em;
+    font-size: 12px;
+    color: var(--danger-color);
+}
+
+.nav-modal-addmore {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+
+.nav-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.nav-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2100;
+    padding: 10px 18px;
+    background: var(--surface-color);
+    border: 1px solid var(--control-border-color);
+    border-radius: var(--radius-control);
+    box-shadow: 0 8px 24px var(--shadow-color);
+    color: var(--danger-color);
+    font-size: 13px;
+}

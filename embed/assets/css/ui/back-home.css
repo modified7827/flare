@@ -1,0 +1,45 @@
+/* ═══ 返回首页（全站统一规范，唯一来源） ═══
+   位置约定：嵌入页面标题行内、标题文字之前，不再独占一行。
+   模板统一使用 <a class="back-home" href="/" title="..." aria-label="..."></a>，
+   房子图标由 ::before 的 mask 提供（currentColor 跟随文字/hover 色，模板零重复）。
+   注意：构建压缩器会按 // 行注释删除内容，data-uri 内正斜杠必须 percent-encode。
+   令牌统一收敛到 ui 系命名（--accent-color 等），fallback 仅作缺省值兜底。 */
+/* 含返回图标的标题行改用 flex 布局：align-items 对齐行盒中心，
+   不依赖字体基线度量，任意字号下图标与文字视觉中心偏差恒为 0 */
+h1:has(> .back-home) {
+  display: flex;
+  align-items: center;
+  /* 窄屏标题过长时允许计数徽标等后缀元素换行，避免挤压标题文字 */
+  flex-wrap: wrap;
+}
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 尺寸随标题字号比例缩放（em 继承自 h1），clamp 保底小标题场景：
+     巨字标题（主页子页 4em≈56px）图标约 37px，小标题（设置 30px）取 26px 下限 */
+  width: max(44px, 0.66em);
+  height: max(44px, 0.66em);
+  margin-right: clamp(8px, 0.2em, 14px);
+  border-radius: var(--radius-control, 8px);
+  color: var(--muted-text-color, #64748b);
+  text-decoration: none;
+  transition: color .15s ease, background .15s ease;
+}
+.back-home::before {
+  content: "";
+  /* 字形占按钮 68%，随按钮等比缩放 */
+  width: 68%;
+  height: 68%;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 24 24'%3E%3Cpath d='M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
+}
+.back-home:hover {
+  color: var(--accent-color, #10a37f);
+  background: var(--accent-soft-color, transparent);
+}
+.back-home:focus-visible {
+  outline: 2px solid var(--accent-color, #10a37f);
+  outline-offset: 1px;
+}

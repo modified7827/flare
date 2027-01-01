@@ -1,0 +1,40 @@
+/* ═══ 设置页布局：拆分独立页后的内容区结构。
+   控件样式全部来自 ui/controls.css（ui-btn/ui-input/ui-switch/ui-chip），
+   分区卡来自 ui/frame.css（ui-section/ui-actionbar），本文件只保留页面结构。 ═══ */
+
+.settings-content {
+  min-width: 0;
+}
+.settings-content .ui-section { scroll-margin-top: 12px; }
+
+/* 页脚：用户自定义页脚 HTML，弱化呈现 */
+#page-settings .footer-container {
+  margin-right: 0;
+  margin-bottom: 4px;
+  margin-left: 0;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+/* 只读统计/说明文本 */
+#page-settings .settings-facts p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 关于页 */
+#page-settings .form-about p { line-height: 2; }
+#page-settings .form-about a { margin: 0 4px; border-bottom: 1px dotted var(--muted-text-color); }
+
+@media (max-width: 768px) {
+  #page-settings .ui-input { font-size: 16px; }
+  #page-settings .ui-field-help { overflow-wrap: anywhere; }
+}
+
+/* 回收站表格行内操作表单并排 */
+#page-settings .ui-table td form { display: inline; }

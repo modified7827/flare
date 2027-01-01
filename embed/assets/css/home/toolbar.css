@@ -1,0 +1,112 @@
+
+/* page-shell 直接子节点：收进面板（page-scroller）左下角内侧，
+   不再跨压面板边框。壳 padding 桌面 10/14/12 + 边框 1px + 内让 8px。 */
+.toolbar-container {
+  width: 38px;
+  user-select: none;
+  position: absolute;
+  bottom: 21px;
+  left: 23px;
+  z-index: 6;
+  display: block;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  visibility: visible;
+}
+
+
+#btn-open-settings {
+  width: 100%;
+  height: 100%;
+  display: block;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+#btn-open-settings svg {
+  color: var(--text-color);
+  width: 90%;
+  margin-top: 2px;
+}
+
+
+
+
+#btn-open-help {
+  width: 100%;
+  height: 100%;
+  display: block;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+#btn-open-help svg {
+  color: var(--text-color);
+  width: 90%;
+  margin-top: 2px;
+}
+
+
+
+
+#btn-open-editor {
+  width: 100%;
+  height: 100%;
+  display: block;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+
+#btn-open-editor svg {
+  color: var(--text-color);
+  width: 90%;
+  margin-top: 2px;
+}
+
+
+
+
+.toolbar-btn-bg{
+  width: 36px;
+  height: 36px;
+  background-color: var(--accent-color);
+  border-radius: 50%;
+  display: block;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  align-items: center;
+  transition: all 0.25s;
+  box-shadow: 0 4px 14px var(--shadow-color);
+
+  visibility: visible;
+
+  opacity: 0.55;
+}
+.toolbar-btn-bg:hover,
+.toolbar-btn-bg:focus-within {
+  opacity: 1;
+  transform: scale(1.06);
+}
+.toolbar-btn-bg a:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; border-radius: 50%; }
+.toolbar-btn-settings{
+  margin: 0 0 10px 0;
+}
+.toolbar-btn-help{
+  margin: 0 0 10px 0;
+}
+
+
+/* 位置偏移与 frame.css 窄屏断点（640px）对齐：壳 padding 8/10/10 → 面板内 10+1+8 */
+@media (max-width: 640px) {
+  .toolbar-container { bottom: calc(19px + env(safe-area-inset-bottom)); left: calc(19px + env(safe-area-inset-left)); }
+}
+@media (max-width: 768px), (hover: none), (pointer: coarse) {
+  .toolbar-container { width: 44px; }
+  .toolbar-btn-bg { width: 44px; height: 44px; opacity: 1; }
+}

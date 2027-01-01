@@ -1,0 +1,123 @@
+{{ define "settings-home.html" }}
+<div class="settings-home">
+    <form method="POST" action="{{ .SettingPages.SettingsHome.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+        <section class="ui-section">
+        <h2>{{ T .Locale "settings_section_site" }}</h2>
+        <div class="ui-field">
+            <label class="ui-field-label" for="settings-title">{{ T .Locale "custom_title" }}</label>
+            <input type="text" name="title" id="settings-title" class="ui-input" placeholder="{{ T .Locale "site_title_placeholder" }}" value="{{.OptionTitle}}">
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="settings-header">{{ T .Locale "custom_header" }}</label>
+            <textarea name="header" id="settings-header" class="ui-input" rows="4" placeholder="{{ T .Locale "header_placeholder" }}">{{.OptionHeader}}</textarea>
+            <p class="ui-field-help">{{ T .Locale "header_help" }}</p>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="settings-footer">{{ T .Locale "custom_footer" }}</label>
+            <textarea name="footer" id="settings-footer" class="ui-input" rows="8" placeholder="{{ T .Locale "footer_placeholder" }}">{{.OptionFooter}}</textarea>
+            <p class="ui-field-help">{{ T .Locale "footer_help" }}</p>
+        </div>
+        </section>
+
+        <section class="ui-section">
+        <h2>{{ T .Locale "module_settings" }}</h2>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-show-title">{{ T .Locale "show_title_component" }}</span>
+            <input type="hidden" name="show-title" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="show-title" value="1" id="settings-show-title"{{ if .OptionShowTitle }} checked{{ end }} aria-labelledby="lbl-show-title"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        {{ if .OptionShowTitle }}
+        <div class="ui-field">
+            <label class="ui-field-label" for="settings-custom-greetings">{{ T .Locale "custom_greetings" }}</label>
+            <input type="text" name="greetings" id="settings-custom-greetings" class="ui-input" placeholder="{{ T .Locale "greetings_placeholder" }}" value="{{.OptionGreetings}}">
+            <p class="ui-field-help">{{ T .Locale "greetings_help" }}</p>
+        </div>
+        {{ else }}
+        <input type="hidden" name="greetings" value="{{.OptionGreetings}}">
+        {{ end }}
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-show-datetime">{{ T .Locale "show_datetime" }}</span>
+            <input type="hidden" name="show-datetime" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="show-datetime" value="1" id="settings-show-datetime"{{ if .OptionShowDateTime }} checked{{ end }} aria-labelledby="lbl-show-datetime"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-show-apps">{{ T .Locale "show_apps" }}</span>
+            <input type="hidden" name="show-apps" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="show-apps" value="1" id="settings-show-apps"{{ if .OptionShowApps }} checked{{ end }} aria-labelledby="lbl-show-apps"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-show-bookmarks">{{ T .Locale "show_bookmarks" }}</span>
+            <input type="hidden" name="show-bookmarks" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="show-bookmarks" value="1" id="settings-show-bookmarks"{{ if .OptionShowBookmarks }} checked{{ end }} aria-labelledby="lbl-show-bookmarks"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-top-frequent-card">{{ T .Locale "show_top_frequent_card" }}</span>
+            <input type="hidden" name="top-frequent-card" value="0">
+
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="top-frequent-card" value="1" id="settings-top-frequent-card"{{ if .OptionTopFrequentCard }} checked{{ end }} aria-labelledby="lbl-top-frequent-card"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-top-frequent-window">{{ T .Locale "top_frequent_window" }}</span>
+            <select class="ui-input" id="settings-top-frequent-window" name="top-frequent-window" aria-labelledby="lbl-top-frequent-window">
+                <option value="7"{{ if eq .OptionTopFrequentWindow "7" }} selected{{ end }}>{{ T .Locale "top_frequent_window_7" }}</option>
+                <option value="30"{{ if eq .OptionTopFrequentWindow "30" }} selected{{ end }}>{{ T .Locale "top_frequent_window_30" }}</option>
+                <option value="90"{{ if eq .OptionTopFrequentWindow "90" }} selected{{ end }}>{{ T .Locale "top_frequent_window_90" }}</option>
+                <option value="all"{{ if eq .OptionTopFrequentWindow "all" }} selected{{ end }}>{{ T .Locale "top_frequent_window_all" }}</option>
+            </select>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-top-recent-card">{{ T .Locale "show_top_recent_card" }}</span>
+            <input type="hidden" name="top-recent-card" value="0">
+
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="top-recent-card" value="1" id="settings-top-recent-card"{{ if .OptionTopRecentCard }} checked{{ end }} aria-labelledby="lbl-top-recent-card"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-hide-version">{{ T .Locale "hide_version" }}</span>
+            <input type="hidden" name="hide-version" value="0">
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="hide-version" value="1" id="settings-hide-version"{{ if .OptionHideVersion }} checked{{ end }} aria-labelledby="lbl-hide-version"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        </section>
+
+        <section class="ui-section" id="clock-settings">
+        <h2>{{ T .Locale "section_clock" }}</h2>
+        <div class="ui-field">
+            <label class="ui-field-label" for="clock-dynamic">{{ T .Locale "clock_update" }}</label>
+            <select class="ui-input" name="clock-dynamic" id="clock-dynamic">
+              <option value="0" {{ if not .ClockDynamic }}selected{{ end }}>{{ T .Locale "clock_static" }}</option>
+              <option value="1" {{ if .ClockDynamic }}selected{{ end }}>{{ T .Locale "clock_dynamic" }}</option>
+            </select>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-clock-seconds">{{ T .Locale "clock_seconds" }}</span>
+            <input type="hidden" name="clock-seconds" value="0">
+
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="clock-seconds" value="1" id="clock-seconds"{{ if .ClockSeconds }} checked{{ end }} aria-labelledby="lbl-clock-seconds"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="clock-mode">{{ T .Locale "clock_timezone" }}</label>
+            <select class="ui-input" name="clock-timezone-mode" id="clock-mode">
+              <option value="server" {{ if eq .ClockMode "server" }}selected{{ end }}>{{ T .Locale "clock_server" }}</option>
+              <option value="browser" {{ if eq .ClockMode "browser" }}selected{{ end }}>{{ T .Locale "clock_browser" }}</option>
+              <option value="custom" {{ if eq .ClockMode "custom" }}selected{{ end }}>{{ T .Locale "clock_custom" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "clock_server_zone" }}: {{.ClockServerZone}} · {{.ClockServerTime}}</p>
+        </div>
+        <div class="ui-field" id="clock-custom">
+            <label class="ui-field-label" for="clock-zone">{{ T .Locale "clock_zone_name" }}</label>
+            <input name="clock-timezone" id="clock-zone" class="ui-input" type="text" list="clock-zones" value="{{.ClockTimezone}}" placeholder="Asia/Shanghai" maxlength="100">
+            <datalist id="clock-zones"></datalist>
+        </div>
+        <div class="ui-field">
+            <span class="ui-field-label">{{ T .Locale "clock_preview" }}</span>
+            <output id="clock-preview" data-locale="{{.Locale}}" data-server-zone="{{.ClockServerZone}}" data-error="{{ T .Locale "clock_preview_error" }}">{{.ClockServerTime}}</output>
+            <p class="ui-field-help">{{ T .Locale "clock_help" }}</p>
+        </div>
+        </section>
+
+        <div class="ui-actionbar">
+            <button class="ui-btn primary big" type="submit">{{ T .Locale "save_changes" }}</button>
+        </div>
+        <script>{{ template "clock-settings-script" }}</script>
+    </form>
+</div>
+{{ end }}

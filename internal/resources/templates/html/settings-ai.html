@@ -1,0 +1,52 @@
+{{ define "settings-ai.html" }}<div class=settings-ai>{{ if .APINotice }}<p class=ui-tipbar role=status>{{ T .Locale "api_token_regenerated" }}</p>{{ end }}<section class=ui-section><h2>{{ T .Locale "section_ai_api" }}</h2><form method=POST action="{{ .SettingPages.AI.Path }}">{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class="ui-field ui-field-row"><span class=ui-field-label id=lbl-enable-api>{{ T .Locale "api_enable" }}</span>
+<input type=hidden name=enable-api value=0>
+<label class=ui-switch-wrap><input type=checkbox class=ui-switch-input name=enable-api value=1 id="enable-api"{{ if .APIEnabled }} checked{{ end }} aria-labelledby=lbl-enable-api><span class=ui-switch aria-hidden=true><span class=ui-switch-knob></span></span></label><p class=ui-field-help>{{ T .Locale "api_enable_help" }}</div><div class=ui-actionbar><button class="ui-btn primary big">{{ T .Locale "save_changes" }}</button></div></form></section><section class=ui-section><h2>{{ T .Locale "api_token_label" }}</h2><div class=ui-field><label class=ui-field-label for=api-token>{{ T .Locale "api_token_label" }}</label>
+{{ if .APITokenError }}<p class=ui-field-help>{{ T .Locale "api_token_unavailable" }}</p>{{ else }}
+<input id=api-token class=ui-input readonly value="{{ .APIToken }}"><p class=ui-field-help>{{ T .Locale "api_token_help" }}</p>{{ if .APITokenFromEnv }}<p class=ui-field-help>{{ T .Locale "api_token_env_managed" }}</p>{{ end }}<div class=toolbar-row><button type=button class=ui-btn data-copy=token>{{ T .Locale "api_copy_token" }}</button>
+<button type=button class=ui-btn data-copy=info>{{ T .Locale "api_copy_info" }}</button></div><p class=ui-field-help id=api-copy-status role=status data-copied="{{ T .Locale "api_copied" }}"></p>{{ end }}</div>{{ if and (not .APITokenFromEnv) (not .APITokenError) }}<form method=POST action=/settings/ai/api-token/refresh>{{ if .SecurityCSRFToken }}<input type=hidden name=csrf-token value="{{ .SecurityCSRFToken }}">{{ end }}<div class=ui-field><button class=ui-btn>{{ T .Locale "api_token_regenerate" }}</button></div></form>{{ end }}</section><section class=ui-section><h2>{{ T .Locale "api_examples" }}</h2><div class=ui-field><p class=ui-field-help>{{ T .Locale "api_examples_help" }}<pre id=api-example class=ui-code></pre></div><div class=ui-field><div><a class=ui-btn href=/api/skill.zip download=flare-skill.zip>{{ T .Locale "api_skill_download" }}</a></div><p class=ui-field-help>{{ T .Locale "api_skill_help" }}</div></section><section class=ui-section><h2>{{ T .Locale "api_endpoints" }}</h2><div class=ui-field><p class=ui-field-help>{{ T .Locale "api_endpoints_help" }}<pre class=ui-code>GET    /api/health            {{ T .Locale "api_ep_health" }}
+GET    /api/skill.zip         {{ T .Locale "api_ep_skill" }}
+GET    /api/bookmarks         {{ T .Locale "api_ep_list" }}
+GET    /api/bookmarks/check   ?url=
+GET    /api/categories
+POST   /api/bookmarks         {url,name?,category?,collection?,private?,icon?,desc?,strategy?}
+PATCH  /api/bookmarks         {url,new_url?,name?,category?,private?,icon?,desc?}
+DELETE /api/bookmarks         {url,collection?}
+POST   /api/bookmarks/move    {url,category}
+POST   /api/batch             {ops:[{op:"create|update|delete|move",...}]}
+GET    /api/recyclebin        {{ T .Locale "api_ep_recyclebin" }}
+POST   /api/recyclebin/restore {ids:[..]}
+DELETE /api/recyclebin        {ids:[..]} / {all:true}</pre></div></section><script>
+    (function () {
+        var tokenEl = document.getElementById('api-token');
+        var statusEl = document.getElementById('api-copy-status');
+        var exampleEl = document.getElementById('api-example');
+        var token = tokenEl ? tokenEl.value : '';
+        var origin = location.origin;
+        var copiedMsg = statusEl ? statusEl.getAttribute('data-copied') : '';
+        var example = 'curl --noproxy \'*\' ' + origin + '/api/health\n'
+            + 'curl --noproxy \'*\' -H "X-API-Token: ' + token + '" ' + origin + '/api/bookmarks';
+        if (exampleEl) exampleEl.textContent = example;
+        function copy(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text);
+            }
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            return Promise.resolve();
+        }
+        document.querySelectorAll('[data-copy]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var text = btn.getAttribute('data-copy') === 'info'
+                    ? 'Base URL: ' + origin + '\nToken: ' + token + '\n\n' + example
+                    : token;
+                copy(text).then(function () {
+                    if (statusEl) statusEl.textContent = copiedMsg;
+                });
+            });
+        });
+    })();
+    </script></div>{{ end }}

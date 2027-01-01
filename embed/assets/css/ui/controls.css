@@ -1,0 +1,336 @@
+/* ═══ Flare UI 控件库（参考 Bookmark ui-* 规格） ═══
+   统一控件类，页面禁止各自重复造按钮/输入框/芯片。 */
+
+/* —— 按钮（ui-btn） —— */
+.ui-btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-control);
+  background: var(--panel-color);
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, filter .15s ease;
+}
+.ui-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+.ui-btn.primary {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+.ui-btn.primary:hover {
+  background: var(--accent-color);
+  color: #fff;
+  filter: brightness(1.08);
+}
+.ui-btn.danger {
+  color: var(--danger-color);
+  border-color: var(--danger-border-color);
+}
+.ui-btn.danger:hover {
+  color: var(--danger-color);
+  border-color: var(--danger-color);
+  background: rgb(208 48 80 / 8%);
+}
+.ui-btn.ghost { border-color: transparent; background: transparent; }
+.ui-btn.pinned, .ui-btn.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+.ui-btn.big { min-height: 38px; padding: 6px 20px; font-size: 14px; font-weight: 600; }
+.ui-btn:disabled { opacity: .4; cursor: not-allowed; }
+.ui-btn:disabled:hover { border-color: var(--control-border-color); color: var(--text-color); background: var(--panel-color); }
+.ui-btn.primary:disabled:hover { background: var(--accent-color); color: #fff; filter: none; }
+.ui-btn:focus-visible,
+.ui-mini-btn:focus-visible,
+.ui-icon-btn:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* —— 行内小按钮 —— */
+.ui-mini-btn {
+  border: 1px solid var(--control-border-color);
+  background: transparent;
+  color: var(--text-color);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ui-mini-btn:hover { background: var(--panel-hover-color); }
+.ui-mini-btn.danger { color: var(--danger-color); border-color: var(--danger-border-color); }
+.ui-mini-btn.accent { color: var(--accent-color); border-color: var(--accent-color); }
+
+/* —— 图标按钮 —— */
+.ui-icon-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  color: var(--muted-text-color);
+  cursor: pointer;
+  line-height: 1;
+}
+.ui-icon-btn:hover { color: var(--accent-color); background: var(--accent-soft-color); }
+
+/* —— 输入框 / 下拉 —— */
+.ui-input {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius-control);
+  background: var(--panel-soft-color);
+  color: var(--text-color);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.ui-input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+  background: var(--panel-color);
+}
+.ui-input::placeholder { color: var(--muted-text-color); }
+.ui-input:disabled { opacity: .55; cursor: not-allowed; }
+textarea.ui-input { height: auto; padding: 8px 10px; }
+select.ui-input { padding-right: 28px; }
+
+/* —— 芯片 / 标签 —— */
+.ui-chip {
+  padding: 4px 12px;
+  border: 1px solid var(--control-border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.ui-chip:hover { background: var(--panel-hover-color); }
+.ui-chip.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+}
+.ui-tag {
+  --tone: var(--muted-text-color);
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.ui-tag.accent { --tone: var(--accent-color); }
+.ui-tag.danger { --tone: var(--danger-color); }
+.ui-tag.warn { --tone: var(--warn-color); }
+.ui-tag.info { --tone: var(--info-color); }
+
+/* —— 圆形复选 —— */
+.ui-check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 1.5px solid var(--control-border-color);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  box-sizing: border-box;
+  background: transparent;
+  padding: 0;
+}
+.ui-check.on { border-color: var(--accent-color); background: var(--accent-color); }
+.ui-check.on::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+
+/* —— 开关 —— */
+.ui-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 38px;
+  width: 38px;
+  height: 22px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 999px;
+  background: var(--control-border-color);
+  cursor: pointer;
+  transition: background .18s;
+  box-sizing: border-box;
+  flex: none;
+}
+.ui-switch.on { background: var(--accent-color); }
+.ui-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 25%);
+  transition: left .18s;
+}
+.ui-switch.on .ui-switch-knob { left: calc(100% - 19px); }
+.ui-switch-wrap { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.ui-switch-label { font-size: 13px; color: var(--muted-text-color); }
+
+/* —— 真复选框开关：保留 checkbox 语义与键盘/焦点行为，
+   input 视觉隐藏，轨道复用 .ui-switch 外观，checked 态经兄弟选择器驱动 —— */
+.ui-switch-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38px;
+  height: 22px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  flex: none;
+}
+.ui-switch-input:disabled { cursor: not-allowed; }
+.ui-switch-input + .ui-switch { pointer-events: none; }
+.ui-switch-input:checked + .ui-switch { background: var(--accent-color); }
+.ui-switch-input:checked + .ui-switch .ui-switch-knob { left: calc(100% - 19px); }
+.ui-switch-input:focus-visible + .ui-switch {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+.ui-switch-input:disabled + .ui-switch { opacity: .5; }
+
+/* —— 表格（预览/列表/回收站统一） —— */
+.ui-table-wrap { max-width: 100%; overflow: auto; }
+.ui-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.ui-table th, .ui-table td {
+  text-align: left;
+  padding: 9px;
+  border-bottom: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
+  min-width: 90px;
+  max-width: 320px;
+}
+.ui-table th { color: var(--accent-text-color, var(--accent-color)); }
+
+/* —— 代码块 —— */
+.ui-code {
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  background: var(--panel-soft-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  padding: 14px 16px;
+  margin: 0;
+  overflow: auto;
+}
+
+/* —— 表单字段：标签 + 控件 + 帮助文本的统一行式容器 —— */
+.ui-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+.ui-field .ui-input { width: 100%; box-sizing: border-box; }
+.ui-field input[type="file"].ui-input { max-width: 100%; }
+.ui-field-label {
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.ui-field-help {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted-text-color);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+/* 网格字段容器内的按钮尺寸跟随内容，不撑满整行 */
+.ui-field .ui-btn,
+.ui-field .ui-mini-btn { justify-self: start; }
+/* 说明文字与相邻操作元素/后续字段的呼吸间距（共享） */
+.ui-field-help + .ui-btn { margin-top: 8px; }
+div + .ui-field-help { margin-top: 10px; }
+.ui-section > .ui-field-help { margin-bottom: 12px; }
+/* 开关行：标签居左、开关居右，帮助文本独占一行 */
+.ui-field-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.ui-field-row .ui-field-help { grid-column: 1 / -1; }
+/* 只读信息行（账号信息等）：输入框弱化 */
+.ui-input[readonly] {
+  border-color: var(--border-color);
+  background: var(--panel-hover-color);
+  color: var(--muted-text-color);
+  cursor: default;
+}
+/* 数字输入框宽度收敛 */
+.ui-input[type="number"] { max-width: 140px; }
+/* 文件选择按钮与控件配色一致 */
+.ui-input::file-selector-button {
+  border: 1px solid var(--control-border-color);
+  border-radius: 6px;
+  background: var(--panel-color);
+  color: var(--text-color);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 10px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+/* —— 提示条 —— */
+.ui-tipbar {
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--accent-soft-color);
+  color: var(--accent-color);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ui-tipbar.warn { background: var(--warn-bg); color: var(--warn-color); }
+.ui-tipbar.danger { background: color-mix(in srgb, var(--danger-color) 10%, transparent); color: var(--danger-color); }
+
+/* —— 滚动条 —— */
+.ui-scroll::-webkit-scrollbar, .ui-scroll *::-webkit-scrollbar { width: 8px; height: 8px; }
+.ui-scroll::-webkit-scrollbar-thumb, .ui-scroll *::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--scrollbar-thumb-bg); }
+.ui-scroll::-webkit-scrollbar-thumb:hover, .ui-scroll *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover-bg); }
+.ui-scroll::-webkit-scrollbar-track, .ui-scroll *::-webkit-scrollbar-track,
+.ui-scroll::-webkit-scrollbar-corner, .ui-scroll *::-webkit-scrollbar-corner { background: transparent; }
+
+/* 弹窗按钮布局：DOM 顺序统一取消在前（=mac）；win 经 --dialog-confirm-order:-1
+   把确定类按钮（primary/danger）视觉移到左侧。变量由 body 内联样式发布。 */
+:is(.dialog-actions, .nav-modal-actions, .lp-modal-actions) > .ui-btn:is(.primary, .danger) {
+    order: var(--dialog-confirm-order, 0);
+}

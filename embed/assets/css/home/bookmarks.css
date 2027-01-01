@@ -1,0 +1,303 @@
+/* 书签区：分组卡片 + 行式链接 + 芯片式分类导航 */
+#container-bookmarks .bookmark-group-container {
+  display: inline-block;
+  vertical-align: top;
+  width: 23.99%;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  background: var(--panel-color);
+  box-sizing: border-box;
+}
+
+#container-bookmarks .bookmark-group-container h3.bookmark-group-title,
+#container-bookmarks .bookmark-group-container h3.top-card-title {
+  color: var(--accent-text-color);
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 650;
+}
+/* 统计区间副标题（近 30 天等）：弱化小号，紧跟标题。 */
+#container-bookmarks .bookmark-group-container h3.top-card-title .top-card-sub {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-text-color);
+}
+
+/* 统计卡片（常用书签/最近添加）：容器与分组卡片同视觉（复用
+   bookmark-group-container），标题刻意不用 bookmark-group-title 类——
+   nav-admin.js 依该类注入拖拽与「+」按钮，卡片不是管理目标。 */
+#container-bookmarks .bookmark-top-card .usage-badge {
+  flex-shrink: 0;
+  margin-left: auto;
+  align-self: center;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--panel-hover-color);
+  color: var(--muted-text-color);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+  text-align: center;
+}
+#container-bookmarks .bookmark-top-card .usage-badge.tier-gold { color: var(--badge-gold); }
+#container-bookmarks .bookmark-top-card .usage-badge.tier-silver { color: var(--badge-silver); }
+#container-bookmarks .bookmark-top-card .usage-badge.tier-bronze { color: var(--badge-bronze); }
+#container-bookmarks .bookmark-group-container h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#container-bookmarks .bookmark-group-container .bookmark-list {
+  list-style: none;
+  margin: 4px 0;
+}
+
+#container-bookmarks .bookmark-group-container .bookmark-list a.bookmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.4;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: var(--radius-control);
+  transition: background 0.15s;
+}
+
+#container-bookmarks .bookmark-group-container .bookmark-list a.bookmark:hover {
+  background: var(--panel-hover-color);
+}
+#container-bookmarks .bookmark-group-container .bookmark-list a.bookmark:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+  background: var(--panel-hover-color);
+}
+
+#container-bookmarks .bookmark-group-container .bookmark-list a.bookmark img {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  color: var(--text-color);
+  flex-shrink: 0;
+}
+#container-bookmarks .bookmark-group-container .bookmark svg {
+  width: 18px;
+  flex-shrink: 0;
+}
+/* 首字母圆形占位：FILLING 模式下无图标条目的对齐回退，
+   与 18px 图标位同尺寸， muted 风格避免与真实图标争视觉 */
+#container-bookmarks .bookmark .favicon-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--panel-hover-color, rgba(128,128,128,.18));
+  color: var(--muted-text-color);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+#container-bookmarks .bookmark-group-container .bookmark .bookmark-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#container-bookmarks .bookmark-group-container .bookmark .bookmark-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#container-bookmarks .bookmark-group-container .bookmark .bookmark-url {
+  font-size: 11px;
+  color: var(--muted-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Phones retain sequential groups; tablets use the available content width. */
+@media (max-width: 599px) {
+  #container-bookmarks .bookmark-group-container { display: block; float: none; width: 100%; }
+}
+@media (max-width: 768px) {
+  #container-bookmarks .bookmark-group-container h3,
+  #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark { white-space: normal; overflow-wrap: anywhere; }
+  #container-bookmarks .bookmark-group-container .bookmark-list a.bookmark { min-height: 44px; padding: 8px; line-height: 1.6; }
+}
+
+/* Opt-in newspaper flow preserves DOM order and keeps each group together. */
+@media (min-width: 360px) and (max-width: 599px) {
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-groups-flow { column-count: 2; column-gap: 16px; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-group-container { break-inside: avoid; page-break-inside: avoid; }
+}
+/* 瀑布流：CSS multicol 按列填充，不等高分组卡片紧密排列不留行高空隙。 */
+@media (min-width: 600px) {
+ body { --desktop-column-width: 11.25rem; }
+ #container-bookmarks .bookmark-groups-flow { column-width: var(--desktop-column-width); column-gap: 16px; }
+ #container-bookmarks .bookmark-group-container { display: block; width: 100%; min-width: 0; float: none; break-inside: avoid; margin: 0 0 16px; }
+}
+/* 分类导航：ui-chip 芯片组 */
+.bookmark-category-nav { display:flex; gap:8px; overflow-x:auto; max-width:100%; padding:4px 0 12px; }
+.bookmark-category-nav a {
+  flex:0 0 auto;
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  padding:6px 14px;
+  border:1px solid var(--control-border-color);
+  border-radius:999px;
+  font-size:13px;
+  color:var(--text-color);
+  transition: border-color .15s, color .15s, background .15s;
+}
+.bookmark-category-nav a:hover { border-color:var(--accent-color); color:var(--accent-text-color); }
+.bookmark-category-nav a[aria-current="page"] {
+  border-color:var(--accent-color);
+  background:var(--accent-soft-color);
+  color:var(--accent-text-color);
+  font-weight:600;
+}
+.bookmark-category-nav a:focus-visible { outline:2px solid var(--accent-color); outline-offset:2px; }
+
+/* 窄屏：分组导航竖列居左、书签列居右并排，避免横向滚动条。
+   分组们包在 .bookmark-groups-flow 里：右列仍可沿用瀑布流与紧凑双列排版；
+   无导航（分类导航=全部）时流容器独占整宽，布局与原先一致。 */
+@media (max-width: 768px) {
+  #container-bookmarks .bookmark-groups:has(> .bookmark-category-nav) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav {
+    flex: 0 0 clamp(84px, 30%, 140px);
+    position: sticky;
+    top: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    /* 分类多了：默认收成矮的可滚区，桌面悬停/聚焦展开到视口高，触屏直接视口高列内滚动。 */
+    max-height: min(46dvh, 340px);
+    overflow-x: visible;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transition: max-height .2s ease;
+    /* 底部渐隐提示列内还有内容（截断时自然形成视觉线索）。 */
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar { width: 4px; }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav::-webkit-scrollbar-thumb { background: var(--control-border-color); border-radius: 2px; }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav a {
+    justify-content: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+  }
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-groups-flow { flex: 1; min-width: 0; }
+}
+/* 桌面悬停或键盘聚焦时展开整列；触屏无 hover，直接给足高度列内滚动。 */
+@media (max-width: 768px) and (hover: hover) {
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav:hover,
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav:focus-within {
+    max-height: calc(100dvh - 40px);
+  }
+}
+@media (max-width: 768px) and (hover: none) {
+  .bookmark-groups:has(> .bookmark-category-nav) > .bookmark-category-nav { max-height: calc(100dvh - 40px); }
+}
+/* 桌面列数是上限且保留最小可读列宽。column-width 不接受百分比，书签用 columns 简写；
+   应用网格的百分比相对网格容器计算。 */
+@media (min-width: 769px) {
+ .desktop-columns-auto { --desktop-column-width: 11.25rem; }
+ .desktop-columns-4, .desktop-columns-5, .desktop-columns-6, .desktop-columns-8 { --desktop-column-width: 11.25rem; }
+ body[class*="desktop-columns-"]:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { column-gap: 16px; }
+ body[class*="desktop-columns-"] #container-apps .apps-container { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--desktop-column-width)),1fr)); gap:16px; }
+ body.desktop-columns-4:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 4; }
+ body.desktop-columns-5:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 5; }
+ body.desktop-columns-6:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 6; }
+ body.desktop-columns-8:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow { columns: 11.25rem 8; }
+ body.desktop-columns-4 #container-apps .apps-container { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 48px) / 4)), 1fr)); }
+ body.desktop-columns-5 #container-apps .apps-container { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 64px) / 5)), 1fr)); }
+ body.desktop-columns-6 #container-apps .apps-container { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 80px) / 6)), 1fr)); }
+ body.desktop-columns-8 #container-apps .apps-container { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 112px) / 8)), 1fr)); }
+ body[class*="desktop-columns-"]:not(.bookmark-layout-sections) #container-bookmarks .bookmark-group-container,
+ body[class*="desktop-columns-"] #container-apps .apps-container .app-container { width:auto; min-width:0; float:none; }
+ body[class*="desktop-columns-"] .bookmark-category-nav { grid-column:1 / -1; }
+}
+
+/* 统计卡片位置固定：含「常用/最近添加」卡片时流容器从多列瀑布切换为网格，
+   保证两张卡片永远占据第 1 行第 1、2 列（多列瀑布按列填充会把第二张作落到
+   第一列下方）。分组 margin 归零改用 gap；columns 复位防多列残留。
+   单卡启用时它就是位置 1；两卡全关时 :has 不命中、布局保持原瀑布。 */
+@media (min-width: 600px) {
+ body:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--desktop-column-width)), 1fr));
+  gap: 16px;
+  align-items: start;
+  columns: auto;
+ }
+ body:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) > .bookmark-group-container {
+  margin: 0;
+ }
+}
+/* 桌面列数档：网格列宽与应用网格同算法（最小 11.25rem，否则均分扣除间距）。
+   特异性高于 columns:N 简写规则，且书写序在其后。 */
+@media (min-width: 769px) {
+ body.desktop-columns-4:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 48px) / 4)), 1fr)); }
+ body.desktop-columns-5:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 64px) / 5)), 1fr)); }
+ body.desktop-columns-6:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 80px) / 6)), 1fr)); }
+ body.desktop-columns-8:not(.bookmark-layout-sections) #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) { grid-template-columns: repeat(auto-fill, minmax(max(11.25rem, calc((100% - 112px) / 8)), 1fr)); }
+}
+/* 手机紧凑双列：同样改网格保证两卡片同占第 1 行。 */
+@media (min-width: 360px) and (max-width: 599px) {
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  align-items: start;
+  columns: auto;
+ }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-groups-flow:has(> .bookmark-top-card) > .bookmark-group-container {
+  margin: 0;
+ }
+}
+
+/* Each category uses the full width; bookmarks retain row-major DOM order. */
+@media (min-width: 600px) {
+ .bookmark-layout-sections #container-bookmarks .bookmark-groups-flow { display: block; }
+ .bookmark-layout-sections #container-bookmarks .bookmark-group-container { display: block; width: 100%; min-width: 0; float: none; margin-bottom: 24px; }
+ .bookmark-layout-sections #container-bookmarks .bookmark-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--desktop-column-width)), 1fr)); gap: 0 16px; }
+ .bookmark-layout-sections #container-bookmarks .bookmark-list > li { min-width: 0; }
+}
+
+/* Opt-in density applies to phones and tablets, including landscape iPad Mini.
+   Keep natural wrapping and font-size preferences; only reduce unused space. */
+@media (max-width: 1024px) {
+ .mobile-bookmarks-compact #container-apps,
+ .mobile-bookmarks-compact #container-bookmarks { margin: 1rem 0; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-group-container h3.bookmark-group-title { margin-bottom: 6px; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-group-container { padding: 10px 12px; margin-bottom: 12px; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-list { margin: 3px 0; }
+ .mobile-bookmarks-compact #container-bookmarks .bookmark-list a.bookmark { min-height: 28px; padding: 2px 4px; margin: 0 -4px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+ .mobile-bookmarks-compact #container-apps .apps-container { column-gap: 16px; row-gap: 4px; }
+ .mobile-bookmarks-compact #container-apps .apps-container .app-item { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; height: auto; min-height: 44px; padding: 6px 10px; margin: 0; }
+ .mobile-bookmarks-compact #container-apps .apps-container .app-icon { position: static; transform: none; width: 32px; height: 32px; }
+ .mobile-bookmarks-compact #container-apps .apps-container .app-icon > * { display: block; width: 24px; height: 24px; object-fit: contain; }
+ .mobile-bookmarks-compact #container-apps .apps-container .app-text { margin-left: 0; min-width: 0; min-height: 0; }
+ .mobile-bookmarks-compact #container-apps .apps-container .app-title { white-space: normal; overflow-wrap: anywhere; margin-bottom: 0; line-height: 1.4; }
+ /* Descriptions are secondary: keep long addresses on one line, not broken URL fragments. */
+ .mobile-bookmarks-compact #container-apps .apps-container .app-desc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; line-height: 1.4; }
+}
+

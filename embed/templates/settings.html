@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="{{ HTMLLang .Locale }}" data-theme="{{.ThemeMode}}">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- Keep native POST origins non-opaque even if a proxy adds no-referrer. -->
+  <meta name="referrer" content="same-origin">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/x-icon" href="{{ ThemeFaviconURL }}">
+  <title>{{.OptionTitle}} - {{ .SettingsPageTitle }}</title>
+  {{ if .DebugMode }}
+  <link rel="stylesheet" href="/assets/css/ui/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/ui/controls.css">
+  <link rel="stylesheet" href="/assets/css/ui/frame.css">
+  <link rel="stylesheet" href="/assets/css/ui/back-home.css">
+  <link rel="stylesheet" href="/assets/css/settings/layout.css">
+  <link rel="stylesheet" href="/assets/css/settings/theme.css">
+  {{ else }}
+  <style type="text/css">{{.PageInlineStyle}}</style>
+  {{ end }}
+</head>
+<body style="{{.PageAppearance}}">
+  <div class="page-shell" id="page-settings">
+    <div class="page-status">
+      <div class="page-status-lead">
+        <a class="back-home" href="/" title="{{ T .Locale "back" }}" aria-label="{{ T .Locale "back" }}"></a>
+        <div class="shell-page-title">{{ .SettingsPageTitle }}</div>
+      </div>
+    </div>
+    <div class="page-scroller ui-scroll">
+      <div class="page-body">
+        <main class="settings-content">
+          {{ if eq .PageName "Appearance" }}
+          {{ template "settings-appearance.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Home" }}
+          {{ template "settings-home.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Layout" }}
+          {{ template "settings-layout.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Behavior" }}
+          {{ template "settings-behavior.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Icons" }}
+          {{ template "settings-icons.html" . }}
+          {{ end }}
+          {{ if eq .PageName "AI" }}
+          {{ template "settings-ai.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Account" }}
+          {{ template "settings-account.html" . }}
+          {{ end }}
+          {{ if eq .PageName "Others" }}
+          {{ template "settings-others.html" . }}
+          {{ end }}
+        </main>
+        <div class="footer-container">
+          {{.OptionFooter}}
+        </div>
+      </div>
+    </div>
+  </div>
+  {{ if and (ne .PageName "Appearance") (ne .PageName "Home") (ne .PageName "Icons") }}<script>document.addEventListener('keydown',function(e){if(e.key==='Escape')history.back();});</script>{{ end }}
+</body>
+</html>

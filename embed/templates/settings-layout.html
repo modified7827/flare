@@ -1,0 +1,74 @@
+{{ define "settings-layout.html" }}
+<div class="settings-layout-page">
+    <form method="POST" action="{{ .SettingPages.SettingsLayout.Path }}">{{ if .SecurityCSRFToken }}<input type="hidden" name="csrf-token" value="{{ .SecurityCSRFToken }}">{{ end }}
+        <section class="ui-section">
+        <h2>{{ T .Locale "section_layout" }}</h2>
+        <div class="ui-field">
+            <label class="ui-field-label" for="bookmark-layout">{{ T .Locale "bookmark_layout" }}</label>
+            <select class="ui-input" id="bookmark-layout" name="bookmark-layout">
+                <option value="groups" {{if eq .BookmarkLayout "groups"}}selected{{end}}>{{ T .Locale "bookmark_layout_groups" }}</option>
+                <option value="sections" {{if eq .BookmarkLayout "sections"}}selected{{end}}>{{ T .Locale "bookmark_layout_sections" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "bookmark_layout_help" }}</p>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="category-navigation">{{ T .Locale "category_navigation" }}</label>
+            <select class="ui-input" id="category-navigation" name="category-navigation">
+                <option value="all" {{if eq .CategoryNavigation "all"}}selected{{end}}>{{ T .Locale "category_navigation_all" }}</option>
+                <option value="tabs" {{if eq .CategoryNavigation "tabs"}}selected{{end}}>{{ T .Locale "category_navigation_tabs" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "category_navigation_help" }}</p>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="default-category">{{ T .Locale "default_category" }}</label>
+            <select class="ui-input" id="default-category" name="default-category">
+                <option value="" {{if eq .DefaultCategory ""}}selected{{end}}>{{ T .Locale "category_navigation_all" }}</option>
+                {{range .BookmarkCategories}}<option value="{{.ID}}" {{if eq $.DefaultCategory .ID}}selected{{end}}>{{.Name}}</option>{{end}}
+            </select>
+            <p class="ui-field-help">{{ T .Locale "default_category_help" }}</p>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="nav-sort">{{ T .Locale "nav_sort" }}</label>
+            <select class="ui-input" id="nav-sort" name="nav-sort">
+                <option value="manual" {{if eq .NavSort "manual"}}selected{{end}}>{{ T .Locale "nav_sort_manual" }}</option>
+                <option value="clicks" {{if eq .NavSort "clicks"}}selected{{end}}>{{ T .Locale "nav_sort_clicks" }}</option>
+                <option value="recent" {{if eq .NavSort "recent"}}selected{{end}}>{{ T .Locale "nav_sort_recent" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "nav_sort_help" }}</p>
+        </div>
+        </section>
+
+        <section class="ui-section">
+        <h2>{{ T .Locale "section_layout_details" }}</h2>
+        <div class="ui-field">
+            <label class="ui-field-label" for="desktop-columns">{{ T .Locale "desktop_columns" }}</label>
+            <select class="ui-input" id="desktop-columns" name="desktop-columns">
+                <option value="legacy" {{if eq .DesktopColumns ""}}selected{{end}}>{{ T .Locale "desktop_columns_default" }}</option>
+                <option value="auto" {{if eq .DesktopColumns "auto"}}selected{{end}}>{{ T .Locale "desktop_columns_auto" }}</option>
+                {{range $count := .DesktopColumnChoices}}<option value="{{$count}}" {{if eq $.DesktopColumns $count}}selected{{end}}>{{$count}}</option>{{end}}
+            </select>
+            <p class="ui-field-help">{{ T .Locale "desktop_columns_help" }}</p>
+        </div>
+        <div class="ui-field">
+            <label class="ui-field-label" for="mobile-bookmark-layout">{{ T .Locale "mobile_bookmark_layout" }}</label>
+            <select class="ui-input" name="mobile-bookmark-layout" id="mobile-bookmark-layout">
+                <option value="single" {{ if eq .OptionMobileBookmarkLayout "single" }}selected{{ end }}>{{ T .Locale "mobile_bookmark_single" }}</option>
+                <option value="compact" {{ if eq .OptionMobileBookmarkLayout "compact" }}selected{{ end }}>{{ T .Locale "mobile_bookmark_compact" }}</option>
+            </select>
+            <p class="ui-field-help">{{ T .Locale "mobile_bookmark_help" }}</p>
+        </div>
+        <div class="ui-field ui-field-row">
+            <span class="ui-field-label" id="lbl-hide-app-descriptions">{{ T .Locale "hide_app_descriptions" }}</span>
+            <input type="hidden" name="hide-app-descriptions" value="0">
+
+            <label class="ui-switch-wrap"><input type="checkbox" class="ui-switch-input" name="hide-app-descriptions" value="1" id="hide-app-descriptions"{{ if .OptionHideAppDescriptions }} checked{{ end }} aria-labelledby="lbl-hide-app-descriptions"><span class="ui-switch" aria-hidden="true"><span class="ui-switch-knob"></span></span></label>
+            <p class="ui-field-help">{{ T .Locale "readability_help" }}</p>
+        </div>
+        </section>
+
+        <div class="ui-actionbar">
+            <button class="ui-btn primary big" type="submit">{{ T .Locale "save_changes" }}</button>
+        </div>
+    </form>
+</div>
+{{ end }}

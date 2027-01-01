@@ -1,0 +1,224 @@
+<!doctype html><html lang="{{ .HTMLLang }}" data-theme="{{.ThemeMode}}"><head><meta name=csrf-token content="{{.CSRFToken}}"><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Flare · {{ T .Locale "recyclebin_title" }}</title><link rel=stylesheet href=/assets/ui/tokens.css><link rel=stylesheet href=/assets/ui/controls.css><link rel=stylesheet href=/assets/ui/frame.css><link rel=stylesheet href=/assets/ui/back-home.css><link rel=stylesheet href=/assets/ui/listpage.css></head><body style="{{.PageAppearance}}"><div class=page-shell><div class=page-status><div class=page-status-lead><a class=back-home href=/ title="{{ T .Locale "transfer.home" }}" aria-label="{{ T .Locale "transfer.home" }}"></a><div class=shell-page-title>{{ Tf .Locale "recyclebin_title_count" .Total }}</div></div></div><div class="page-scroller ui-scroll"><main class=page-body><p id=lp-tip role=status><p class=lp-desc>{{ T .Locale "recyclebin_desc" }}</p>{{ if and .DisableLogin .HasPrivate }}<p class=lp-private-note>{{ T .Locale "recyclebin_private_notice" }}</p>{{ end }}
+{{ if .Total }}<div class=lp-chips><button class="ui-chip active" type=button data-filter=all>{{ T .Locale "recyclebin_filter_all" }} {{ index .Counts "all" }}</button>
+<button class=ui-chip type=button data-filter=manual>{{ T .Locale "recyclebin_source_manual" }} {{ index .Counts "manual" }}</button>
+<button class=ui-chip type=button data-filter=deadlink>{{ T .Locale "recyclebin_source_deadlink" }} {{ index .Counts "deadlink" }}</button>
+<button class=ui-chip type=button data-filter=api>{{ T .Locale "recyclebin_source_api" }} {{ index .Counts "api" }}</button>
+<button class=ui-chip type=button data-filter=import>{{ T .Locale "recyclebin_source_import" }} {{ index .Counts "import" }}</button>
+<button class=ui-chip type=button data-filter=duplicate>{{ T .Locale "recyclebin_source_duplicate" }} {{ index .Counts "duplicate" }}</button></div><div class=lp-toolbar><span class=cleanup-label>{{ T .Locale "recyclebin_cleanup_label" }}</span>
+<select class=ui-input id=cleanup-days><option value=1>{{ Tf .Locale "recyclebin_cleanup_days" 1 }}<option value=7>{{ Tf .Locale "recyclebin_cleanup_days" 7 }}<option value=15>{{ Tf .Locale "recyclebin_cleanup_days" 15 }}<option value=30 selected>{{ Tf .Locale "recyclebin_cleanup_days" 30 }}<option value=custom>{{ T .Locale "recyclebin_cleanup_custom" }}</select>
+<input class="cleanup-input ui-input" type=number id=cleanup-custom min=1 max=3650 value=45 hidden>
+<span class=cleanup-unit id=cleanup-unit hidden>{{ T .Locale "recyclebin_cleanup_days_unit" }}</span>
+<button class="ui-mini-btn danger" type=button id=cleanup-run>{{ T .Locale "recyclebin_cleanup_run" }}</button>
+<span class=spacer></span>
+<button class="ui-mini-btn danger" type=button id=purge-all>{{ T .Locale "recyclebin_empty" }}</button></div><div class=lp-batchbar><button class=ui-btn type=button id=check-all>{{ T .Locale "recyclebin_check_all" }}</button>
+<button class="ui-mini-btn accent" type=button id=restore-selected hidden></button>
+<button class="ui-mini-btn danger" type=button id=purge-selected hidden></button>
+<span class=batchbar-tip id=select-tip>{{ T .Locale "recyclebin_select_tip" }}</span></div>{{ end }}<div class=lp-list id=lp-list>{{ range .Entries }}<div class=lp-row data-id="{{ .ID }}" data-source="{{ .Source }}"><span class=ui-check role=checkbox aria-checked=false tabindex=0></span>
+<span class=lp-favicon>{{ .IconHTML }}</span><div class=lp-main><div class=lp-title title="{{ .Name }}">{{ .Name }}</div><div class=lp-sub title="{{ .URL }}"><a href="{{ .URL }}" target=_blank rel=noopener>{{ .URL }}</a> · {{ if eq .Collection "apps" }}{{ T $.Locale "recyclebin_origin_apps" }}{{ else }}{{ T $.Locale "recyclebin_origin_bookmarks" }}{{ if .CategoryName }} / {{ .CategoryName }}{{ end }}{{ end }}</div></div><span class="ui-tag{{ if eq .Source "deadlink" }} danger{{ else if eq .Source "api" }} accent{{ else if eq .Source "import" }} warn{{ else if eq .Source "duplicate" }} warn{{ end }}">{{ if eq .Source "deadlink" }}{{ T $.Locale "recyclebin_source_deadlink" }}{{ else if eq .Source "api" }}{{ T $.Locale "recyclebin_source_api" }}{{ else if eq .Source "import" }}{{ T $.Locale "recyclebin_source_import" }}{{ else if eq .Source "duplicate" }}{{ T $.Locale "recyclebin_source_duplicate" }}{{ else }}{{ T $.Locale "recyclebin_source_manual" }}{{ end }}</span>
+<span class=lp-time>{{ .TimeStr }} · {{ .RelativeStr }}</span><div class=lp-actions><button class="ui-mini-btn lp-open" type=button>{{ T $.Locale "recyclebin_open" }}</button>
+<button class="ui-mini-btn accent lp-restore" type=button>{{ T $.Locale "recyclebin_restore" }}</button>
+<button class="ui-mini-btn danger lp-purge" type=button>{{ T $.Locale "recyclebin_delete" }}</button></div></div>{{ end }}<div class=lp-no-match id=lp-no-match hidden>{{ T .Locale "recyclebin_no_match" }}</div>{{ if not .Total }}<div class=lp-empty><div class=lp-empty-title>{{ T .Locale "recyclebin_empty_title" }}</div><div class=lp-empty-sub>{{ T .Locale "recyclebin_empty_sub" }}</div></div>{{ end }}</div></main></div></div><div class=lp-modal-backdrop id=lp-modal><div class=lp-modal role=dialog aria-modal=true><p class=lp-modal-title id=lp-modal-title><p class=lp-modal-msg id=lp-modal-msg><div class=lp-modal-actions><button class=ui-btn type=button id=lp-modal-cancel>{{ T .Locale "recyclebin_cancel" }}</button>
+<button class="ui-btn danger" type=button id=lp-modal-ok>{{ T .Locale "recyclebin_confirm" }}</button></div></div></div><script>(function () {
+'use strict';
+var L = {
+checkAll: '{{ T .Locale "recyclebin_check_all" }}',
+uncheckAll: '{{ T .Locale "recyclebin_uncheck_all" }}',
+restoreSel: '{{ T .Locale "recyclebin_restore_selected" }}',
+purgeSel: '{{ T .Locale "recyclebin_purge_selected" }}',
+confirmPurgeTitle: '{{ T .Locale "recyclebin_purge_confirm_title" }}',
+confirmPurgeOne: '{{ T .Locale "recyclebin_purge_confirm_one" }}',
+confirmPurgeN: '{{ T .Locale "recyclebin_purge_confirm_n" }}',
+confirmPurgeAll: '{{ T .Locale "recyclebin_purge_confirm_all" }}',
+confirmCleanup: '{{ T .Locale "recyclebin_cleanup_confirm" }}',
+failed: '{{ T .Locale "recyclebin_error" }}',
+restored: '{{ T .Locale "recyclebin_restored" }}',
+purged: '{{ T .Locale "recyclebin_purged" }}',
+cleaned: '{{ T .Locale "recyclebin_cleanup_done" }}',
+skippedPrivate: '{{ T .Locale "recyclebin_skipped_private" }}'
+};
+var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+var list = document.getElementById('lp-list');
+var tip = document.getElementById('lp-tip');
+if (!list) return;
+var checked = {};
+var filter = 'all';
+function rows() { return Array.prototype.slice.call(list.querySelectorAll('.lp-row')); }
+function visibleRows() { return rows().filter(function (r) { return filter === 'all' || r.getAttribute('data-source') === filter; }); }
+function checkedVisible() { return visibleRows().filter(function (r) { return checked[r.getAttribute('data-id')]; }); }
+function showTip(text, isError) {
+tip.textContent = text;
+tip.setAttribute('data-error', isError ? 'true' : 'false');
+}
+function refreshBatchbar() {
+var n = checkedVisible().length;
+var rs = document.getElementById('restore-selected');
+var ps = document.getElementById('purge-selected');
+var st = document.getElementById('select-tip');
+var ca = document.getElementById('check-all');
+if (!ca) return;
+if (rs) { rs.hidden = n === 0; rs.textContent = L.restoreSel.replace('%d', n); }
+if (ps) { ps.hidden = n === 0; ps.textContent = L.purgeSel.replace('%d', n); }
+if (st) st.hidden = n !== 0;
+var vis = visibleRows();
+var allOn = vis.length > 0 && vis.every(function (r) { return checked[r.getAttribute('data-id')]; });
+ca.textContent = allOn ? L.uncheckAll : L.checkAll;
+ca._allOn = allOn;
+}
+function applyFilter() {
+rows().forEach(function (r) {
+r.hidden = !(filter === 'all' || r.getAttribute('data-source') === filter);
+});
+var nm = document.getElementById('lp-no-match');
+if (nm) nm.hidden = visibleRows().length !== 0 || rows().length === 0;
+refreshBatchbar();
+}
+document.querySelectorAll('.lp-chips .ui-chip').forEach(function (chip) {
+chip.addEventListener('click', function () {
+document.querySelectorAll('.lp-chips .ui-chip').forEach(function (x) { x.classList.remove('active'); });
+chip.classList.add('active');
+filter = chip.getAttribute('data-filter');
+applyFilter();
+});
+});
+function toggleRow(row) {
+var id = row.getAttribute('data-id');
+checked[id] = !checked[id];
+row.classList.toggle('checked', checked[id]);
+var box = row.querySelector('.ui-check');
+box.classList.toggle('on', checked[id]);
+box.setAttribute('aria-checked', checked[id] ? 'true' : 'false');
+refreshBatchbar();
+}
+list.addEventListener('click', function (e) {
+var row = e.target.closest('.lp-row');
+if (!row) return;
+var id = row.getAttribute('data-id');
+if (e.target.closest('.ui-check')) { toggleRow(row); return; }
+if (e.target.closest('.lp-open')) {
+var a = row.querySelector('.lp-sub a');
+if (a) window.open(a.href, '_blank', 'noopener');
+return;
+}
+if (e.target.closest('.lp-restore')) { doRestore([id]); return; }
+if (e.target.closest('.lp-purge')) {
+confirmDialog(L.confirmPurgeTitle, L.confirmPurgeOne, function () { doPurge({ ids: [id] }); });
+}
+});
+var ca = document.getElementById('check-all');
+if (ca) ca.addEventListener('click', function () {
+var vis = visibleRows();
+var target = !ca._allOn;
+vis.forEach(function (r) {
+var id = r.getAttribute('data-id');
+checked[id] = target;
+r.classList.toggle('checked', target);
+var box = r.querySelector('.ui-check');
+box.classList.toggle('on', target);
+box.setAttribute('aria-checked', target ? 'true' : 'false');
+});
+refreshBatchbar();
+});
+var rs = document.getElementById('restore-selected');
+if (rs) rs.addEventListener('click', function () {
+doRestore(checkedVisible().map(function (r) { return r.getAttribute('data-id'); }));
+});
+var ps = document.getElementById('purge-selected');
+if (ps) ps.addEventListener('click', function () {
+var ids = checkedVisible().map(function (r) { return r.getAttribute('data-id'); });
+if (!ids.length) return;
+confirmDialog(L.confirmPurgeTitle, L.confirmPurgeN.replace('%d', ids.length), function () { doPurge({ ids: ids }); });
+});
+var pa = document.getElementById('purge-all');
+if (pa) pa.addEventListener('click', function () {
+var total = rows().length;
+if (!total) return;
+confirmDialog(L.confirmPurgeTitle, L.confirmPurgeAll.replace('%d', total), function () { doPurge({ all: true }); });
+});
+var daysSel = document.getElementById('cleanup-days');
+var customIn = document.getElementById('cleanup-custom');
+var unit = document.getElementById('cleanup-unit');
+if (daysSel) daysSel.addEventListener('change', function () {
+var custom = daysSel.value === 'custom';
+customIn.hidden = !custom;
+unit.hidden = !custom;
+});
+var runBtn = document.getElementById('cleanup-run');
+if (runBtn) runBtn.addEventListener('click', function () {
+var days = daysSel.value === 'custom' ? Math.max(1, Math.floor(Number(customIn.value) || 1)) : parseInt(daysSel.value, 10);
+confirmDialog(L.confirmPurgeTitle, L.confirmCleanup.replace('%d', days), function () { doPurge({ older_than_days: days }); });
+});
+function post(path, body) {
+return fetch(path, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+body: JSON.stringify(body)
+}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+}
+function removeRows(ids) {
+ids.forEach(function (id) {
+var row = list.querySelector('.lp-row[data-id="' + id + '"]');
+if (row) row.remove();
+delete checked[id];
+});
+}
+function maybeEmpty() {
+if (!rows().length) location.reload();
+}
+function doRestore(ids) {
+if (!ids.length) return;
+post('/recyclebin/restore', { ids: ids }).then(function (j) {
+if (!j) { showTip(L.failed, true); return; }
+removeRows(ids);
+var msg = L.restored.replace('%d', j.restored || 0);
+if (j.skipped > 0) msg += ' ' + L.skippedPrivate.replace('%d', j.skipped);
+showTip(msg, false);
+maybeEmpty();
+applyFilter();
+});
+}
+function doPurge(body) {
+post('/recyclebin/purge', body).then(function (j) {
+if (!j) { showTip(L.failed, true); return; }
+if (body.ids) {
+removeRows(body.ids);
+showTip(L.purged.replace('%d', j.removed || 0), false);
+maybeEmpty();
+applyFilter();
+} else {
+location.reload();
+}
+});
+}
+// 页内确认模态：所有破坏性操作先确认，禁止 confirm()。
+var modal = document.getElementById('lp-modal');
+var modalTitle = document.getElementById('lp-modal-title');
+var modalMsg = document.getElementById('lp-modal-msg');
+var okBtn = document.getElementById('lp-modal-ok');
+var cancelBtn = document.getElementById('lp-modal-cancel');
+var pending = null;
+function confirmDialog(title, msg, onOk) {
+modalTitle.textContent = title;
+modalMsg.textContent = msg;
+pending = onOk;
+modal.classList.add('open');
+okBtn.focus();
+}
+function closeModal() { modal.classList.remove('open'); pending = null; }
+okBtn.addEventListener('click', function () {
+var fn = pending;
+closeModal();
+if (fn) fn();
+});
+cancelBtn.addEventListener('click', closeModal);
+modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+// 行内复选框键盘可达
+list.addEventListener('keydown', function (e) {
+if ((e.key === ' ' || e.key === 'Enter') && e.target.classList && e.target.classList.contains('ui-check')) {
+e.preventDefault();
+var row = e.target.closest('.lp-row');
+if (row) toggleRow(row);
+}
+});
+applyFilter();
+})();</script></body></html>

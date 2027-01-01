@@ -1,0 +1,53 @@
+/* 搜索区：卡片化搜索框 + ui-* 控件规格 */
+#search-container #search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--text-color);
+  font-size: 16px;
+  background-color: var(--panel-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  opacity: 1;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  outline: none;
+  caret-color: var(--accent-color);
+}
+#search-container #search::placeholder { color: var(--muted-text-color); }
+#search-container #search:hover { border-color: var(--control-border-color); }
+#search-container #search:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px var(--accent-soft-color);
+  background: var(--panel-soft-color);
+}
+
+#search-container .search-accessible-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#search-container .search-empty {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-control);
+  background: var(--panel-soft-color);
+  font-size: 14px;
+  line-height: 1.7;
+}
+#search-container .search-clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  opacity: .75;
+}
+#search-container .search-clear:hover,
+#search-container .search-clear:focus-visible { opacity: 1; }
